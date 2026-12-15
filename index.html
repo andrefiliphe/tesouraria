@@ -7,8 +7,13 @@
 <meta name="description" content="Igreja Batista dos Milagres - tesouraria: entradas, saídas, custos fixos, notas fiscais e relatórios em PDF.">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IB Milagres">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="IB Milagres">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +42,10 @@ header{padding:20px 0 0;border-bottom:1px solid var(--line);background:#fff;bord
 .brand img{width:64px;height:64px;flex:none}
 #nome{font-family:Montserrat,sans-serif;font-weight:700;font-size:clamp(17px,2.4vw,22px);line-height:1.1;color:var(--ink);text-transform:uppercase;letter-spacing:.01em}
 .bs{font-size:14px;color:var(--teal);font-weight:600;margin-top:2px}
+.brand>div{flex:1}
+#bInst{flex:none;display:flex;align-items:center;gap:8px;background:var(--teal);color:#fff;border:0}
+#bInst svg{width:18px;height:18px}
+@media(max-width:520px){#bInst span{display:none}#bInst{padding:0 12px}}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
 .lbl{font-size:14px;color:var(--mute)}
 #saldo{font-size:clamp(48px,9vw,96px);font-weight:300;color:var(--ink);letter-spacing:-.02em;line-height:1;margin:6px 0 14px;font-variant-numeric:tabular-nums}
@@ -60,7 +69,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--teal)}
 <div id="aviso" class="hidden"></div>
 <header>
   <div class="wrap">
-    <div class="brand"><img src="logo-emblema-160.png" alt="Logo da Igreja Batista dos Milagres" width="64" height="64"><div><div id="nome">Igreja Batista dos Milagres</div><div class="bs">Tesouraria</div></div></div>
+    <div class="brand"><img src="logo-emblema-160.png" alt="Logo da Igreja Batista dos Milagres" width="64" height="64"><div><div id="nome">Igreja Batista dos Milagres</div><div class="bs">Tesouraria</div></div><button id="bInst" class="hidden" aria-label="Instalar app na tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Instalar app</span></button></div>
     <div class="top">
       <div>
         <div class="lbl">Saldo atual</div>
@@ -369,6 +378,24 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
   <div class="box">
     <div class="hd"><h2 id="vTit" style="font-size:20px">Anexos</h2><button id="vClose">Fechar</button></div>
     <div id="vBody"></div>
+  </div>
+</div>
+<style>
+#inst{position:fixed;inset:0;background:rgba(15,42,72,.55);z-index:9;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#inst .box{background:#fff;border-radius:18px;padding:22px;width:min(460px,100%);box-shadow:0 12px 40px rgba(15,42,72,.3)}
+#inst .hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#inst .hd img{width:52px;height:52px;border-radius:12px;border:1px solid var(--line)}
+#inst ol{margin:0 0 16px;padding-left:22px;font-size:16px}
+#inst li{margin-bottom:10px}
+#inst li b{color:var(--ink)}
+#inst .ic{display:inline-block;vertical-align:-4px;width:20px;height:20px;color:var(--sky)}
+@media(min-width:700px){#inst{align-items:center}}
+</style>
+<div id="inst" class="hidden" role="dialog" aria-modal="true" aria-labelledby="instTit">
+  <div class="box">
+    <div class="hd"><img src="apple-touch-icon.png" alt=""><div><h2 id="instTit" style="font-size:19px">Instalar na tela inicial</h2><div class="mute" style="font-size:14px">IB Milagres · Tesouraria</div></div></div>
+    <div id="instBody"></div>
+    <button id="instOk" class="pri">Entendi</button>
   </div>
 </div>
 <div id="toast" class="hidden" role="status"></div>
@@ -912,6 +939,25 @@ function gerarDemo(){const out=[],fx=[{id:'fx1',nome:'Aluguel do templo',valor:2
 function entrarDemo(){demoBak={S,C,cfgSalva,modo};modo='demo';S=gerarDemo();C={...PADRAO,contas:[{n:'Caixa',ini:80000},{n:'Conta bancária',ini:1250000}]};
   aviso('Modo demonstração: dados de exemplo, nada é salvo.','Sair da demonstração',sairDemo);resetForm();render()}
 function sairDemo(){({S,C,cfgSalva,modo}=demoBak);demoBak=null;aviso('');if(modo==='db')conectar();if(modo==='local'){usarLocal();resetForm();return}resetForm();render()}
+
+/* ---------- instalar na tela inicial ---------- */
+const SHARE='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+const MENU='<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let promptInst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;if(!instalado())$('bInst').classList.remove('hidden')});
+addEventListener('appinstalled',()=>{promptInst=null;$('bInst').classList.add('hidden');toast('App instalado na tela inicial')});
+if(!instalado()&&(ehIOS||/android/i.test(navigator.userAgent)))$('bInst').classList.remove('hidden');
+function ajudaInst(){
+  const ios=ehIOS,safari=ios&&/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+  $('instBody').innerHTML=ios?'<ol>'+(safari?'':'<li>No iPhone, abra este endereço no <b>Safari</b> (ou use o botão Compartilhar do seu navegador).</li>')+'<li>Toque no botão <b>Compartilhar</b> '+SHARE+' na barra do Safari.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Confirme o nome <b>IB Milagres</b> e toque em <b>Adicionar</b>.</li></ol>':
+    '<ol><li>Toque no menu '+MENU+' do Chrome, no canto superior direito.</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme em <b>Instalar</b>.</li></ol>';
+  $('inst').classList.remove('hidden');$('instOk').focus()}
+$('bInst').onclick=async()=>{if(promptInst){promptInst.prompt();try{await promptInst.userChoice}catch(e){}promptInst=null;return}ajudaInst()};
+$('instOk').onclick=()=>$('inst').classList.add('hidden');
+$('inst').onclick=e=>{if(e.target.id==='inst')$('inst').classList.add('hidden')};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- inicialização ---------- */
 $('data').value=hoje();setTipo('e');render();

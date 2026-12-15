@@ -41,12 +41,17 @@ A chave fica guardada só naquele aparelho. **Nunca coloque a chave em arquivos 
 4. Vá em **Settings > Pages**. Em **Branch**, escolha `main` e a pasta `/ (root)` e clique em **Save**.
 5. Aguarde um ou dois minutos. O endereço do aplicativo aparece no topo da página: `https://SEU-USUARIO.github.io/tesouraria/`.
 
-Para adicionar à tela inicial do celular: abra o endereço no navegador e use **Adicionar à tela inicial** (no iPhone, pelo botão Compartilhar do Safari).
+## Instalar na tela inicial do celular
+
+O app pode ser instalado como um aplicativo, com a logo da igreja como ícone, e funciona até sem internet depois de instalado.
+
+- **Android (Chrome):** abra o endereço e toque no botão **Instalar app**, no topo. Se ele não aparecer, use o menu ⋮ do Chrome > **Instalar app** ou **Adicionar à tela inicial**.
+- **iPhone (Safari):** abra o endereço no Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. O botão **Instalar app** do topo mostra esse passo a passo.
 
 ## Arquivos
 
 - `index.html`: o aplicativo completo
-- `manifest.json`, `icon-192.png`, `icon-512.png`, `logo-emblema.png`, `logo-emblema-160.png`: logo, ícone e instalação na tela inicial
+- `manifest.json`, `sw.js`, ícones (`icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`) e logos (`logo-emblema*.png`): instalação na tela inicial e funcionamento offline
 - `.nojekyll`: faz o GitHub Pages servir os arquivos como estão
 
 ## Licença
