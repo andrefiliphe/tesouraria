@@ -1,4 +1,4 @@
-# Tesouraria da igreja
+# Igreja Batista dos Milagres - Tesouraria
 
 Aplicativo web gratuito para a tesouraria de igrejas: entradas (dízimos, ofertas, campanhas), saídas por categoria, saldo por conta, custos fixos, anexos de notas e faturas, e relatório em PDF com fotos dos comprovantes e análise das contas.
 
@@ -46,7 +46,7 @@ Para adicionar à tela inicial do celular: abra o endereço no navegador e use *
 ## Arquivos
 
 - `index.html`: o aplicativo completo
-- `manifest.json`, `icon.svg`, `icon-192.png`, `icon-512.png`: ícone e instalação na tela inicial
+- `manifest.json`, `icon-192.png`, `icon-512.png`, `logo-emblema.png`, `logo-emblema-160.png`: logo, ícone e instalação na tela inicial
 - `.nojekyll`: faz o GitHub Pages servir os arquivos como estão
 
 ## Licença

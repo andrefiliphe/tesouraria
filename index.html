@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tesouraria da igreja</title>
-<meta name="description" content="Tesouraria da igreja: entradas, saídas, custos fixos, notas fiscais e relatórios em PDF.">
-<meta name="theme-color" content="#0a2540">
+<title>Igreja Batista dos Milagres</title>
+<meta name="description" content="Igreja Batista dos Milagres - tesouraria: entradas, saídas, custos fixos, notas fiscais e relatórios em PDF.">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a2540;--card:#0f2f50;--card2:#133a61;--line:rgba(143,211,255,.18);--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+:root{color-scheme:light;--bg:#f3f6fa;--card:#fff;--card2:#e8eef5;--line:#d5deea;--ink:#0f2a48;--mute:#5a6f88;--sky:#1f8a80;--pink:#c2414f;--teal:#3cb4aa;--slate:#41637f;--leaf:#a4bad2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.05;margin:0;font-weight:600}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:700;font-family:Montserrat,"Hanken Grotesk",sans-serif;letter-spacing:-.01em}
 a{color:var(--sky)}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input,select,textarea{font-size:16px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 16px;cursor:pointer;font-weight:600}
 button:disabled{opacity:.5;cursor:wait}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
@@ -32,14 +32,17 @@ button:disabled{opacity:.5;cursor:wait}
 <body>
 
 <style>
-header{padding:28px 0 0;border-bottom:1px solid var(--line)}
+header{padding:20px 0 0;border-bottom:1px solid var(--line);background:#fff;border-top:6px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand img{width:64px;height:64px;flex:none}
+#nome{font-family:Montserrat,sans-serif;font-weight:700;font-size:clamp(17px,2.4vw,22px);line-height:1.1;color:var(--ink);text-transform:uppercase;letter-spacing:.01em}
+.bs{font-size:14px;color:var(--teal);font-weight:600;margin-top:2px}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
-#nome{font-size:17px;font-weight:600;color:var(--sky);margin-bottom:6px}
 .lbl{font-size:14px;color:var(--mute)}
-#saldo{font-size:clamp(48px,9vw,96px);font-weight:300;letter-spacing:-.02em;line-height:1;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+#saldo{font-size:clamp(48px,9vw,96px);font-weight:300;color:var(--ink);letter-spacing:-.02em;line-height:1;margin:6px 0 14px;font-variant-numeric:tabular-nums}
 #contas{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
 #contas b{font-weight:600;font-variant-numeric:tabular-nums}
-.mes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.mes{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .mes-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .mes-h button{min-width:44px;padding:0;font-size:20px;background:transparent}
 #mesTxt{flex:1;text-align:center;font-weight:600}
@@ -48,17 +51,18 @@ header{padding:28px 0 0;border-bottom:1px solid var(--line)}
 .fig b{display:block;white-space:nowrap;font-size:clamp(15px,2vw,22px);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 nav{display:flex;gap:4px;margin-top:24px;overflow-x:auto}
 nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:600}
-nav a[aria-current]{color:var(--ink);border-color:var(--sky)}
-#aviso{background:var(--pink);color:#2a0612;padding:10px 20px;font-weight:600;font-size:15px}
-#aviso button{min-height:34px;margin-left:10px;background:#2a0612;color:#fff;border:0}
+nav a[aria-current]{color:var(--ink);border-color:var(--teal)}
+#aviso{background:var(--ink);color:#fff;padding:10px 20px;font-weight:600;font-size:15px}
+#aviso button{min-height:34px;margin-left:10px;background:#fff;color:var(--ink);border:0}
+.fig b.e{color:var(--sky)}.fig b.s{color:var(--pink)}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="aviso" class="hidden"></div>
 <header>
   <div class="wrap">
+    <div class="brand"><img src="logo-emblema-160.png" alt="Logo da Igreja Batista dos Milagres" width="64" height="64"><div><div id="nome">Igreja Batista dos Milagres</div><div class="bs">Tesouraria</div></div></div>
     <div class="top">
       <div>
-        <div id="nome">Minha igreja</div>
         <div class="lbl">Saldo atual</div>
         <div id="saldo">R$ 0,00</div>
         <div id="contas"></div>
@@ -86,27 +90,27 @@ nav a[aria-current]{color:var(--ink);border-color:var(--sky)}
 </header>
 
 <style>
-main{padding:28px 0 60px}
+main.wrap{padding-top:28px;padding-bottom:60px}
 .cols{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(15,42,72,.05)}
 .card h2{font-size:22px;margin-bottom:16px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);padding:4px;border-radius:12px;margin-bottom:14px}
 .seg button{border:0;background:transparent;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink)}
-.seg button[aria-pressed=true][data-t=e]{box-shadow:inset 0 -3px 0 var(--sky)}
-.seg button[aria-pressed=true][data-t=s]{box-shadow:inset 0 -3px 0 var(--pink)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,42,72,.12)}
+.seg button[aria-pressed=true][data-t=e]{box-shadow:inset 0 -3px 0 var(--sky),0 1px 3px rgba(15,42,72,.12)}
+.seg button[aria-pressed=true][data-t=s]{box-shadow:inset 0 -3px 0 var(--pink),0 1px 3px rgba(15,42,72,.12)}
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
 label input,label select,label textarea{margin-top:4px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #valor{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
-.pri{background:var(--sky);color:#06223b;border:0;width:100%}
-.pri.s{background:var(--pink);color:#2a0612}
+.pri{background:var(--sky);color:#fff;border:0;width:100%}
+.pri.s{background:var(--pink);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1}
 .scan{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
 .scan button{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
 .scan svg{width:20px;height:20px;flex:none}
-#bFoto{background:var(--sky);color:#06223b;border:0}
+#bFoto{background:var(--ink);color:#fff;border:0}
 #scanMsg{font-size:14px;min-height:0;margin:0 0 10px}
 #scanMsg.on{min-height:20px}
 #scanMsg.ok{color:var(--sky)}#scanMsg.err{color:var(--pink)}
@@ -192,9 +196,9 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
 .cmp b{text-align:right;font-variant-numeric:tabular-nums}
 #fxNota{font-size:16px;max-width:70ch;margin:8px 0 0}
 .st{font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block}
-.st.ok{background:rgba(143,211,255,.16);color:var(--sky)}
-.st.at{background:rgba(255,92,138,.18);color:var(--pink)}
-.st.pr{background:rgba(255,255,255,.08);color:var(--mute)}
+.st.ok{background:rgba(31,138,128,.12);color:var(--sky)}
+.st.at{background:rgba(194,65,79,.12);color:var(--pink)}
+.st.pr{background:var(--card2);color:var(--mute)}
 .sug{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .sug button{min-height:36px}
 @media(max-width:800px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp>div{grid-template-columns:minmax(0,8em) minmax(0,1fr) minmax(0,7em)}}
@@ -257,7 +261,7 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
 .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-bottom:8px;min-height:32px}
 .chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--sky)}
 #pMsg{font-size:14px;margin-top:10px;min-height:20px}
-#anal h3{font-size:17px;margin:18px 0 8px;color:var(--sky)}
+#anal h3{font-size:17px;margin:18px 0 8px;color:var(--slate)}
 #anal ul{margin:0;padding-left:20px}
 #anal li{margin-bottom:6px}
 #anal li b{display:block}
@@ -354,7 +358,7 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
 <style>
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px);z-index:9}
 #toast button{background:var(--bg);color:var(--ink);border:0;min-height:36px}
-#viewer{position:fixed;inset:0;background:rgba(4,16,30,.88);z-index:8;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
+#viewer{position:fixed;inset:0;background:rgba(15,42,72,.55);z-index:8;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
 #viewer .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(760px,100%)}
 #viewer .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 #vBody figure{margin:0 0 18px}
@@ -387,7 +391,7 @@ const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 const KINDS=['Nota fiscal','Cupom fiscal','Comprovante de pagamento','Fatura','Boleto','Recibo','Foto','Outro'];
 const FORMAS=['PIX','Dinheiro','Transferência','Cartão','Boleto','Cheque','Débito automático'];
 
-const PADRAO={nome:'Minha igreja',cnpj:'',contas:[{n:'Caixa',ini:0},{n:'Conta bancária',ini:0}],
+const PADRAO={nome:'Igreja Batista dos Milagres',cnpj:'',contas:[{n:'Caixa',ini:0},{n:'Conta bancária',ini:0}],
   catE:['Dízimos','Ofertas','Ofertas missionárias','Campanhas e eventos','Doações','Outras entradas'],
   catS:['Aluguel','Água, luz e internet','Telefone e celular','Prebenda e salários','Encargos e impostos','Manutenção e reformas','Material de limpeza e escritório','Cartão de crédito','Ação social','Missões','Eventos','Outras saídas']};
 const COL={l:'lancamentos',f:'fixos',a:'analises'};
@@ -438,7 +442,7 @@ function medias(){const atual=hoje().slice(0,7);let ms=[1,2,3].map(i=>addMes(atu
 
 /* ---------- topo ---------- */
 function renderTopo(){
-  $('nome').textContent=C.nome||'Minha igreja';
+  $('nome').textContent=(!C.nome||C.nome==='Minha igreja')?PADRAO.nome:C.nome;
   const total=saldoTotal();
   $('saldo').textContent=brl(total);$('saldo').style.color=total<0?'var(--pink)':'';
   const nomes=[...new Set([...C.contas.map(c=>c.n),...S.l.map(x=>x.conta).filter(Boolean)])];
@@ -641,7 +645,7 @@ function renderFixos(){
   const pagos=F.filter(f=>statusFixo(f,mes).pago).length;
   $('kPgL').firstChild.textContent='Pagos em '+mesCurto(mes);$('kPg').textContent=F.length?pagos+' de '+F.length:'—';
   const max=Math.max(1,md.e,tot+md.v);
-  $('fxCmp').innerHTML=[['Entradas médias',md.e,'var(--sky)'],['Custos fixos',tot,'var(--pink)'],['Gastos variáveis médios',md.v,'rgba(255,92,138,.5)']].map(([n,v,c])=>'<div><span>'+n+'</span><i style="width:'+Math.max(1,v/max*100)+'%;background:'+c+'"></i><b>'+esc(brl(v))+'</b></div>').join('');
+  $('fxCmp').innerHTML=[['Entradas médias',md.e,'var(--sky)'],['Custos fixos',tot,'var(--pink)'],['Gastos variáveis médios',md.v,'rgba(194,65,79,.4)']].map(([n,v,c])=>'<div><span>'+n+'</span><i style="width:'+Math.max(1,v/max*100)+'%;background:'+c+'"></i><b>'+esc(brl(v))+'</b></div>').join('');
   const sobra=md.e-tot;
   $('fxNota').textContent=!F.length?'Cadastre as despesas que se repetem todo mês (aluguel, prebenda, energia, internet) para ver quanto da arrecadação já está comprometido.':
     (md.e?'Os custos fixos consomem '+Math.round(tot/md.e*100)+'% das entradas médias dos últimos '+md.n+(md.n>1?' meses':' mês')+'. '+(sobra>=0?'Sobram cerca de '+brl(sobra)+' por mês para gastos variáveis, missões e reserva.':'As entradas médias não cobrem os custos fixos: faltam '+brl(-sobra)+' por mês.'):'Ainda não há entradas suficientes para comparar com os custos fixos.')+(tot&&sal>0?' O saldo atual cobre '+(sal/tot).toLocaleString('pt-BR',{maximumFractionDigits:1})+' meses de custos fixos.':'');
@@ -651,7 +655,7 @@ function renderFixos(){
   const atual=hoje().slice(0,7),ms=[0,1,2,3].map(i=>addMes(atual,-i)),cont={};
   ms.forEach(k=>{const vis=new Set();doMes(k).filter(x=>x.tipo==='s'&&!x.fixoId).forEach(x=>{const ch=x.cat;cont[ch]=cont[ch]||{m:0,v:0,desc:x.desc,conta:x.conta,dia:x.data.slice(8)};cont[ch].v+=x.valor;if(!vis.has(ch)){vis.add(ch);cont[ch].m++}})});
   const sug=Object.entries(cont).filter(([c,o])=>o.m>=3&&!F.some(f=>f.cat===c)&&!/^outr/i.test(c)).map(([c,o])=>({cat:c,valor:Math.round(o.v/o.m/100)*100,nome:c,conta:o.conta,dia:Number(o.dia)||10}));
-  $('fxSug').innerHTML=sug.length?'<h3 style="font-size:16px;margin:20px 0 4px;color:var(--sky)">Parecem custos fixos</h3>'+sug.map((s,i)=>'<div class="sug"><span>'+esc(s.cat)+' <span class="mute">· aparece quase todo mês, média '+esc(brl(s.valor))+'</span></span><button data-sg="'+i+'">Adicionar</button></div>').join(''):'';
+  $('fxSug').innerHTML=sug.length?'<h3 style="font-size:16px;margin:20px 0 4px;color:var(--slate)">Parecem custos fixos</h3>'+sug.map((s,i)=>'<div class="sug"><span>'+esc(s.cat)+' <span class="mute">· aparece quase todo mês, média '+esc(brl(s.valor))+'</span></span><button data-sg="'+i+'">Adicionar</button></div>').join(''):'';
   $('fxSug').sug=sug;
   if(document.activeElement!==$('fxCat'))opts($('fxCat'),C.catS);
   if(document.activeElement!==$('fxConta'))opts($('fxConta'),C.contas.map(c=>c.n));
@@ -771,18 +775,20 @@ async function gerarPDF(){
     const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=15,CW=W-2*M;let y=0;
     const T=s=>String(s??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/•/g,'-').replace(/…/g,'...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'');
     const R=c=>T(brl(c));
-    const NAVY=[10,37,64],SKY=[30,120,180],PINK=[200,40,90];
+    const NAVY=[15,42,72],SKY=[31,138,128],PINK=[194,65,79];
     const precisa=h=>{if(y+h>H-M-6){d.addPage();y=M}};
     const titulo=s=>{precisa(16);d.setFont('helvetica','bold');d.setFontSize(14);d.setTextColor(...NAVY);d.text(T(s),M,y+6);d.setDrawColor(...SKY);d.setLineWidth(.5);d.line(M,y+8.5,M+CW,y+8.5);y+=13};
     const par=(s,o={})=>{const size=o.size||10;d.setFont('helvetica',o.bold?'bold':'normal');d.setFontSize(size);d.setTextColor(...(o.color||[35,35,35]));const ind=o.ind||0;const ls=d.splitTextToSize(T(s),CW-ind);for(const l of ls){precisa(size*.45);d.text(l,M+ind,y+size*.36);y+=size*.45}y+=o.after??1.8};
     const tabela=(head,body,o={})=>{d.autoTable({startY:y,head:[head.map(T)],body:body.map(r=>r.map(T)),foot:o.foot?[o.foot.map(T)]:undefined,margin:{left:M,right:M,top:M,bottom:M+4},styles:{font:'helvetica',fontSize:9,cellPadding:1.8,textColor:[35,35,35],lineColor:[220,228,236],lineWidth:.1},headStyles:{fillColor:NAVY,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[230,238,246],textColor:NAVY,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,251]},columnStyles:o.cols||{},showFoot:'lastPage'});y=d.lastAutoTable.finalY+7};
     // capa
-    d.setFillColor(...NAVY);d.rect(0,0,W,46,'F');
-    d.setTextColor(143,211,255);d.setFont('helvetica','normal');d.setFontSize(10);d.text('RELATÓRIO FINANCEIRO',M,14);
-    d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(20);d.text(T(C.nome||'Igreja'),M,25);
-    d.setFont('helvetica','normal');d.setFontSize(12);d.text(T(P.label.charAt(0).toUpperCase()+P.label.slice(1)),M,33);
-    d.setFontSize(9);d.setTextColor(169,195,220);d.text(T((C.cnpj?'CNPJ '+C.cnpj+'   ·   ':'')+'Emitido em '+new Date().toLocaleDateString('pt-BR')),M,40);
-    y=56;
+    d.setFillColor(...NAVY);d.rect(0,0,W,4,'F');
+    let lx=M;try{const lb=await (await fetch('logo-emblema.png')).blob();const lc=await imgCanvas(lb,400);d.addImage(lc.toDataURL('image/png'),'PNG',M,9,30,30);lx=M+36}catch(e){}
+    d.setTextColor(60,180,170);d.setFont('helvetica','bold');d.setFontSize(9);d.text('RELATÓRIO FINANCEIRO',lx,16);
+    d.setTextColor(...NAVY);d.setFont('helvetica','bold');d.setFontSize(18);d.text(T((C.nome&&C.nome!=='Minha igreja'?C.nome:PADRAO.nome).toUpperCase()),lx,25);
+    d.setFont('helvetica','normal');d.setFontSize(12);d.setTextColor(65,99,127);d.text(T(P.label.charAt(0).toUpperCase()+P.label.slice(1)),lx,32);
+    d.setFontSize(9);d.setTextColor(110,125,140);d.text(T((C.cnpj?'CNPJ '+C.cnpj+'   ·   ':'')+'Emitido em '+new Date().toLocaleDateString('pt-BR')),lx,38);
+    d.setDrawColor(60,180,170);d.setLineWidth(.6);d.line(M,45,W-M,45);
+    y=52;
     const box=[['Saldo inicial',P.ini,NAVY],['Entradas',P.e,SKY],['Saídas',P.s,PINK],['Saldo final',P.fim,P.fim<0?PINK:NAVY]],bw=(CW-9)/4;
     box.forEach(([l,v,c],i)=>{const x=M+i*(bw+3);d.setFillColor(240,245,250);d.roundedRect(x,y,bw,20,2,2,'F');d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(90,110,130);d.text(T(l),x+3,y+6);d.setFont('helvetica','bold');d.setFontSize(11.5);d.setTextColor(...c);d.text(R(v),x+3,y+14.5)});
     y+=27;
@@ -835,12 +841,12 @@ function render(){renderTopo();fillFormOpts();renderLista();renderFixos();render
 
 /* ---------- ajustes ---------- */
 function linhaConta(c){const d=document.createElement('div');d.className='ct';d.innerHTML='<input placeholder="Nome da conta" aria-label="Nome da conta"><input inputmode="decimal" placeholder="0,00" aria-label="Saldo inicial"><button type="button" aria-label="Remover conta">✕</button>';d.children[0].value=c.n||'';d.children[1].value=c.ini?fmtNum(c.ini):'';d.children[2].onclick=()=>d.remove();$('cContas').appendChild(d)}
-function fillCfg(){if($('v-ajustes').contains(document.activeElement))return;$('cNome').value=C.nome||'';$('cCnpj').value=C.cnpj||'';$('cContas').innerHTML='';C.contas.forEach(linhaConta);$('cCatE').value=C.catE.join('\n');$('cCatS').value=C.catS.join('\n')}
+function fillCfg(){if($('v-ajustes').contains(document.activeElement))return;$('cNome').value=(!C.nome||C.nome==='Minha igreja')?PADRAO.nome:C.nome;$('cCnpj').value=C.cnpj||'';$('cContas').innerHTML='';C.contas.forEach(linhaConta);$('cCatE').value=C.catE.join('\n');$('cCatS').value=C.catS.join('\n')}
 $('cAdd').onclick=()=>linhaConta({n:'',ini:0});
 $('cfgForm').onsubmit=async ev=>{ev.preventDefault();
   const contas=[...$('cContas').children].map(d=>({n:d.children[0].value.trim(),ini:parse(d.children[1].value||'0')||0})).filter(c=>c.n);
   const lin=v=>[...new Set(v.split('\n').map(s=>s.trim()).filter(Boolean))];
-  const o={nome:$('cNome').value.trim()||'Minha igreja',cnpj:$('cCnpj').value.trim(),contas:contas.length?contas:PADRAO.contas,catE:lin($('cCatE').value),catS:lin($('cCatS').value)};
+  const o={nome:$('cNome').value.trim()||PADRAO.nome,cnpj:$('cCnpj').value.trim(),contas:contas.length?contas:PADRAO.contas,catE:lin($('cCatE').value),catS:lin($('cCatS').value)};
   if(!o.catE.length)o.catE=PADRAO.catE;if(!o.catS.length)o.catS=PADRAO.catS;
   if(modo==='demo'){C={...o};render();$('cMsg').textContent='Ajustes aplicados à demonstração (não salvos).';return}
   if(await putCfg(o)){$('cMsg').textContent='Ajustes salvos.';document.activeElement.blur();setTimeout(()=>$('cMsg').textContent='',3000)}
@@ -903,7 +909,7 @@ function gerarDemo(){const out=[],fx=[{id:'fx1',nome:'Aluguel do templo',valor:2
     if(i===1&&ult>=25)m.push({tipo:'s',cat:'Manutenção e reformas',valor:385000,dia:25,desc:'Reforma do telhado',conta:'Conta bancária',forma:'Transferência',pessoa:'Construtora Lima'});
     m.forEach((x,j)=>{x.data=k+'-'+pad(x.dia);x.id='d'+i+'-'+j;x.criado=j;x.anexos=[];delete x.dia;out.push(x)})}
   return{l:out,f:fx,a:[]}}
-function entrarDemo(){demoBak={S,C,cfgSalva,modo};modo='demo';S=gerarDemo();C={...PADRAO,nome:'Igreja exemplo',contas:[{n:'Caixa',ini:80000},{n:'Conta bancária',ini:1250000}]};
+function entrarDemo(){demoBak={S,C,cfgSalva,modo};modo='demo';S=gerarDemo();C={...PADRAO,contas:[{n:'Caixa',ini:80000},{n:'Conta bancária',ini:1250000}]};
   aviso('Modo demonstração: dados de exemplo, nada é salvo.','Sair da demonstração',sairDemo);resetForm();render()}
 function sairDemo(){({S,C,cfgSalva,modo}=demoBak);demoBak=null;aviso('');if(modo==='db')conectar();if(modo==='local'){usarLocal();resetForm();return}resetForm();render()}
 
