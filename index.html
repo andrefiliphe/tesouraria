@@ -1016,7 +1016,7 @@ async function gerarPDF(){
     const NAVY=[15,42,72],SKY=[31,138,128],PINK=[194,65,79],TEAL=[60,180,170];
     const nomeIg=(C.nome&&C.nome!=='Minha igreja'?C.nome:PADRAO.nome);
     const precisa=hh=>{if(y+hh>H-M-6){d.addPage();y=M}};
-    const titulo=s=>{precisa(18);d.setFont('helvetica','bold');d.setFontSize(13.5);d.setTextColor(...NAVY);d.text(T(s),M,y+6);d.setDrawColor(...TEAL);d.setLineWidth(.5);d.line(M,y+8.5,M+CW,y+8.5);y+=13};
+    const titulo=s=>{precisa(34);d.setFont('helvetica','bold');d.setFontSize(13.5);d.setTextColor(...NAVY);d.text(T(s),M,y+6);d.setDrawColor(...TEAL);d.setLineWidth(.5);d.line(M,y+8.5,M+CW,y+8.5);y+=13};
     const par=(s,o={})=>{const size=o.size||10;d.setFont('helvetica',o.bold?'bold':'normal');d.setFontSize(size);d.setTextColor(...(o.color||[35,35,35]));const ind=o.ind||0;const ls=d.splitTextToSize(T(s),CW-ind);for(const l of ls){precisa(size*.45);d.text(l,M+ind,y+size*.36);y+=size*.45}y+=o.after??1.8};
     const tabela=(head,body,o={})=>{d.autoTable({startY:y,head:[head.map(T)],body:body.map(r=>r.map(T)),foot:o.foot?[o.foot.map(T)]:undefined,margin:{left:M,right:M,top:M,bottom:M+4},styles:{font:'helvetica',fontSize:o.fs||9,cellPadding:1.7,textColor:[35,35,35],lineColor:[220,228,236],lineWidth:.1,overflow:'linebreak'},headStyles:{fillColor:o.cor||NAVY,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[230,238,246],textColor:NAVY,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,248,251]},columnStyles:o.cols||{},showFoot:'lastPage'});y=d.lastAutoTable.finalY+7};
     let logo=null;try{const lb=await (await fetch('logo-emblema.png')).blob();logo=(await imgCanvas(lb,400)).toDataURL('image/png')}catch(e){}
@@ -1063,12 +1063,12 @@ async function gerarPDF(){
     // entradas e saídas detalhadas
     if($('pLa').checked&&P.lista.length){
       const det=(t,cor)=>{const arr=P.lista.filter(x=>x.tipo===t);if(!arr.length){par(t==='e'?'Nenhuma entrada no período.':'Nenhuma saída no período.',{after:5});return}
-        tabela(['Data','Descrição','Categoria','Conta / forma','Valor','Compr.','Registrado por'],arr.map(x=>[dataBR(x.data),(x.desc||x.cat)+(x.pessoa?' ('+x.pessoa+')':''),x.cat,(x.conta||'')+(x.forma?' / '+x.forma:''),brl(x.valor),(refC[x.id]||[]).join(', ')||'-',quem(x)||'-']),{fs:8,cor,foot:['','Total','','',brl(soma(arr,t)),'',''],cols:{0:{cellWidth:17},4:{halign:'right',cellWidth:23},5:{halign:'center',cellWidth:15},6:{cellWidth:24}}})};
+        tabela(['Data','Descrição','Categoria','Conta / forma','Valor','Compr.','Registrado por'],arr.map(x=>[dataBR(x.data),(x.desc||x.cat)+(x.pessoa?' ('+x.pessoa+')':''),x.cat,(x.conta||'')+(x.forma?' / '+x.forma:''),brl(x.valor),(refC[x.id]||[]).join(', ')||'-',quem(x)||'-']),{fs:8,cor,foot:['','Total','','',brl(soma(arr,t)),'',''],cols:{0:{cellWidth:19},4:{halign:'right',cellWidth:23},5:{halign:'center',cellWidth:15},6:{cellWidth:24}}})};
       titulo((sec++)+'. Entradas detalhadas');det('e',SKY);
       titulo((sec++)+'. Saídas detalhadas');det('s',PINK);
     }
     if(P.canc.length){titulo((sec++)+'. Lançamentos cancelados no período');par('Não entram nos saldos acima. Estão listados para transparência.',{size:8.5,color:[110,125,140]});
-      tabela(['Data','Descrição','Valor','Cancelado por','Em','Motivo'],P.canc.map(x=>[dataBR(x.data),(x.desc||x.cat),(x.tipo==='e'?'+ ':'- ')+brl(x.valor),x.cancelado.por.nome,new Date(x.cancelado.em).toLocaleDateString('pt-BR'),x.cancelado.motivo]),{fs:8,cor:[110,125,140],cols:{2:{halign:'right'}}})}
+      tabela(['Data','Descrição','Valor','Cancelado por','Em','Motivo'],P.canc.map(x=>[dataBR(x.data),(x.desc||x.cat),(x.tipo==='e'?'+ ':'- ')+brl(x.valor),x.cancelado.por.nome,new Date(x.cancelado.em).toLocaleDateString('pt-BR'),x.cancelado.motivo]),{fs:8,cor:[110,125,140],cols:{0:{cellWidth:19},2:{halign:'right'},4:{cellWidth:19}}})}
     // análise
     if(an){titulo((sec++)+'. Análise das contas e sugestões');if(an.resumo)par(an.resumo,{size:10.5,after:4});
       const blk=(t,arr)=>{if(!Array.isArray(arr)||!arr.length)return;precisa(12);par(t,{bold:true,color:NAVY,size:11,after:1.5});arr.forEach(i=>{if(typeof i==='string')par('-  '+i,{ind:2});else{par('-  '+(i.titulo||''),{bold:true,ind:2,after:.6});par(i.detalhe||'',{ind:6})}});y+=2};
