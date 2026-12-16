@@ -11,8 +11,18 @@ Funciona no celular e no computador, direto no navegador, sem instalar nada. Tam
 - **Anexar PDF ou imagem**: faturas de água, luz, internet, cartão de crédito, boletos e comprovantes de PIX.
 - **Custos fixos**: mostra quanto da arrecadação já está comprometido, quais contas do mês estão pagas ou atrasadas e por quantos meses o saldo cobre as despesas fixas.
 - **Relatórios**: entradas e saídas por categoria, evolução de 12 meses, resumo pronto para WhatsApp, CSV para Excel.
-- **Relatório em PDF**: resumo, categorias, custos fixos, análise com sugestões de ajustes, lista de lançamentos e registro fotográfico dos comprovantes.
+- **Relatório em PDF**: movimentação por conta, entradas e saídas por categoria e detalhadas, custos fixos, lançamentos cancelados, análise com sugestões e campo para assinaturas. As notas e comprovantes vão no **Anexo I**, duas por página, cada uma com a descrição do lançamento a que se refere.
 - **Backup**: baixa um arquivo com todos os dados e anexos, para guardar em segurança ou passar para outro aparelho.
+
+## Login e rastreamento
+
+- No **primeiro acesso**, o aplicativo pede para criar o usuário **administrador** e mostra um **código de recuperação**. Anote esse código: ele é a única forma de recuperar a senha do administrador.
+- Em **Ajustes > Usuários**, o administrador cadastra os outros tesoureiros como **Operador** (lança, edita, anexa notas e gera relatórios) ou **Administrador** (também cancela lançamentos, mexe nos ajustes e cadastra usuários).
+- Cada lançamento guarda **quem registrou** e **quem alterou**. Lançamentos não são apagados: são **cancelados com motivo** e continuam visíveis em "Lançamentos cancelados".
+- A aba **Histórico** mostra tudo o que foi feito, com data, hora e usuário: lançamentos, alterações, cancelamentos, acessos, tentativas de senha errada, backups e relatórios.
+- O aplicativo sai sozinho depois de 20 minutos sem uso.
+
+Os usuários ficam guardados no aparelho, junto com os dados. Ao restaurar um backup em outro aparelho, os usuários e o histórico vão junto.
 
 ## Onde ficam os dados
 
@@ -24,9 +34,11 @@ Por isso:
 - para passar os dados para outro tesoureiro ou outro aparelho, baixe o backup em um e restaure no outro;
 - não use o modo anônimo do navegador, pois ele apaga os dados ao fechar.
 
-## Leitura automática de notas (opcional)
+## Leitura automática de notas
 
-A leitura das fotos e a análise das contas usam a API do Claude, da Anthropic. Esse recurso é opcional e tem custo por uso, cobrado na conta da API (poucos centavos por nota).
+Ao fotografar uma nota ou anexar um PDF, o aplicativo lê o documento **no próprio aparelho, de graça**, e preenche valor, data, fornecedor, categoria e forma de pagamento. Sempre confira os campos antes de registrar. A primeira leitura de foto baixa o leitor de texto e demora alguns segundos.
+
+Opcionalmente, com uma chave da API do Claude, da Anthropic, a leitura de fotos difíceis fica mais precisa e a análise das contas é escrita pelo Claude. Esse uso tem custo, cobrado na conta da API.
 
 1. Crie uma conta em [console.anthropic.com](https://console.anthropic.com), adicione créditos e gere uma chave em **API Keys**.
 2. No aplicativo, abra **Ajustes > Leitura automática de notas**, cole a chave e toque em **Salvar chave**.
