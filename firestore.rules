@@ -1,0 +1,62 @@
+rules_version = '2';
+// Regras de segurança da Tesouraria - Igreja Batista dos Milagres
+// Só e-mails liberados pelo administrador (coleção "acessos") leem ou gravam dados.
+// O histórico e os anexos não podem ser alterados nem apagados; lançamentos não podem ser apagados.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null && request.auth.token.email != null; }
+    function meuEmail() { return request.auth.token.email.lower(); }
+    function meuAcesso() { return /databases/$(database)/documents/acessos/$(meuEmail()); }
+    function membro() { return logado() && exists(meuAcesso()) && get(meuAcesso()).data.ativo == true; }
+    function admin() { return membro() && get(meuAcesso()).data.papel == 'admin'; }
+    function donoPath() { return /databases/$(database)/documents/meta/dono; }
+
+    match /meta/dono {
+      allow read: if logado();
+      allow create: if logado() && !exists(donoPath())
+        && request.resource.data.email == meuEmail()
+        && getAfter(meuAcesso()).data.papel == 'admin';
+      allow update, delete: if false;
+    }
+
+    match /acessos/{email} {
+      allow read: if logado() && (email == meuEmail() || membro());
+      allow create: if (admin() && email != meuEmail())
+        || (logado() && email == meuEmail() && !exists(donoPath())
+            && getAfter(donoPath()).data.email == meuEmail()
+            && request.resource.data.papel == 'admin' && request.resource.data.ativo == true);
+      allow update: if admin() && email != meuEmail() && email != get(donoPath()).data.email;
+      allow delete: if false;
+    }
+
+    match /lancamentos/{id} {
+      allow read: if membro();
+      allow create: if admin() || (membro()
+        && request.resource.data.criadoPor.email == meuEmail()
+        && !request.resource.data.keys().hasAny(['cancelado']));
+      allow update: if membro()
+        && request.resource.data.get('criadoPor', null) == resource.data.get('criadoPor', null)
+        && (admin() || (!request.resource.data.keys().hasAny(['cancelado']) && !resource.data.keys().hasAny(['cancelado'])));
+      allow delete: if false;
+    }
+
+    match /fixos/{id} { allow read: if membro(); allow write: if admin(); }
+    match /config/{id} { allow read: if membro(); allow write: if admin(); }
+    match /analises/{id} { allow read, create, update: if membro(); allow delete: if false; }
+
+    match /historico/{id} {
+      allow read: if membro();
+      allow create: if membro() && request.resource.data.email == meuEmail();
+      allow update, delete: if false;
+    }
+
+    match /anexos/{id} {
+      allow read, create: if membro();
+      allow update, delete: if false;
+      match /p/{n} {
+        allow read, create: if membro();
+        allow update, delete: if false;
+      }
+    }
+  }
+}

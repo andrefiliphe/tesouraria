@@ -14,25 +14,17 @@ Funciona no celular e no computador, direto no navegador, sem instalar nada. Tam
 - **Relatório em PDF**: movimentação por conta, entradas e saídas por categoria e detalhadas, custos fixos, lançamentos cancelados, análise com sugestões e campo para assinaturas. As notas e comprovantes vão no **Anexo I**, duas por página, cada uma com a descrição do lançamento a que se refere.
 - **Backup**: baixa um arquivo com todos os dados e anexos, para guardar em segurança ou passar para outro aparelho.
 
-## Login e rastreamento
+## Login, acesso e onde ficam os dados
 
-- No **primeiro acesso**, o aplicativo pede para criar o usuário **administrador** e mostra um **código de recuperação**. Anote esse código: ele é a única forma de recuperar a senha do administrador.
-- Em **Ajustes > Usuários**, o administrador cadastra os outros tesoureiros como **Operador** (lança, edita, anexa notas e gera relatórios) ou **Administrador** (também cancela lançamentos, mexe nos ajustes e cadastra usuários).
-- Cada lançamento guarda **quem registrou** e **quem alterou**. Lançamentos não são apagados: são **cancelados com motivo** e continuam visíveis em "Lançamentos cancelados".
-- A aba **Histórico** mostra tudo o que foi feito, com data, hora e usuário: lançamentos, alterações, cancelamentos, acessos, tentativas de senha errada, backups e relatórios.
-- O aplicativo sai sozinho depois de 20 minutos sem uso.
+Os dados ficam no **Firebase (Google) do projeto "Tesouraria IB Milagres"**, na conta Google do administrador, com o banco de dados em São Paulo. Todos os usuários liberados veem as mesmas informações, em tempo real, de qualquer celular ou computador.
 
-Os usuários ficam guardados no aparelho, junto com os dados. Ao restaurar um backup em outro aparelho, os usuários e o histórico vão junto.
-
-## Onde ficam os dados
-
-Os dados e os anexos ficam **guardados no próprio aparelho**, no navegador de quem usa. Nada é enviado para o GitHub nem para outro servidor. O código do aplicativo é público, mas os dados financeiros da igreja não são.
-
-Por isso:
-
-- faça **backup com frequência** (Ajustes > Backup) e guarde o arquivo em um lugar seguro, como o Google Drive da igreja;
-- para passar os dados para outro tesoureiro ou outro aparelho, baixe o backup em um e restaure no outro;
-- não use o modo anônimo do navegador, pois ele apaga os dados ao fechar.
+- **Primeiro acesso do administrador:** abra o app, toque em "Primeiro acesso: criar minha senha", use o e-mail do administrador e confirme "Sou o administrador". Esse e-mail passa a ser o **administrador principal**.
+- **Liberar outras pessoas:** em **Ajustes > Usuários**, o administrador informa nome, e-mail e perfil (**Operador** ou **Administrador**). A pessoa abre o app, toca em "Primeiro acesso: criar minha senha" com esse e-mail e já entra. Quem não foi liberado não vê nada, mesmo que crie uma senha.
+- **Operador:** registra e edita lançamentos, anexa notas e gera relatórios. **Administrador:** também cancela lançamentos, mexe nos ajustes, nas despesas fixas e nos usuários.
+- **Rastreamento:** cada lançamento guarda quem registrou e quem alterou. Lançamentos não são apagados: são cancelados com motivo. A aba **Histórico** mostra tudo o que foi feito, com data, hora e usuário. O histórico e os anexos não podem ser alterados nem apagados por ninguém (regras em `firestore.rules`).
+- **Esqueci minha senha:** a própria pessoa pede o link na tela de login, ou o administrador envia pelo botão "Enviar link de senha".
+- **Sem internet:** o app continua funcionando e envia tudo quando a conexão voltar.
+- **Backup:** em Ajustes > Backup, baixe periodicamente uma cópia completa (com anexos) e guarde onde preferir.
 
 ## Leitura automática de notas
 
@@ -63,6 +55,7 @@ O app pode ser instalado como um aplicativo, com a logo da igreja como ícone, e
 ## Arquivos
 
 - `index.html`: o aplicativo completo
+- `firestore.rules`: regras de segurança do banco de dados (cópia das que estão publicadas no Firebase)
 - `manifest.json`, `sw.js`, ícones (`icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`) e logos (`logo-emblema*.png`): instalação na tela inicial e funcionamento offline
 - `.nojekyll`: faz o GitHub Pages servir os arquivos como estão
 

@@ -375,8 +375,9 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
     </div>
     <div class="card">
       <h2>Backup</h2>
-      <p class="help" style="margin-top:0">Os dados e os anexos ficam guardados neste aparelho e neste navegador. Baixe um backup com frequência e use-o para passar os dados para outro aparelho ou para outro tesoureiro.</p>
-      <div class="row"><button type="button" id="bkBaixar">Baixar backup</button><button type="button" id="bkRest" class="adm">Restaurar backup</button></div>
+      <p class="help" style="margin-top:0">Os dados ficam guardados na nuvem, no projeto Firebase da igreja, e todos os usuários liberados veem as mesmas informações. O backup baixa uma cópia completa, com anexos, para guardar onde você quiser.</p>
+      <div class="row"><button type="button" id="bkBaixar">Baixar backup</button><button type="button" id="bkRest" class="adm">Importar backup para a nuvem</button></div>
+      <button type="button" id="bkMigrar" class="adm hidden" style="width:100%;margin-top:8px">Enviar os dados deste aparelho para a nuvem</button>
       <input type="file" id="bkIn" accept="application/json,.json" hidden>
       <div id="bkMsg" class="mute" style="font-size:14px;margin-top:8px"></div>
     </div>
@@ -384,13 +385,13 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
   <div class="cfg" style="margin-top:28px">
     <div class="card adm">
       <h2>Usuários</h2>
-      <p class="help" style="margin-top:-6px"><b>Administrador</b>: faz tudo, inclusive cancelar lançamentos, mexer nos ajustes e cadastrar usuários. <b>Operador</b>: registra e edita lançamentos, anexa notas e gera relatórios.</p>
+      <p class="help" style="margin-top:-6px">Só os e-mails liberados aqui conseguem entrar. <b>Administrador</b>: faz tudo, inclusive cancelar lançamentos, mexer nos ajustes e cadastrar usuários. <b>Operador</b>: registra e edita lançamentos, anexa notas e gera relatórios.</p>
       <div id="uLista"></div>
       <form id="uForm" autocomplete="off" style="margin-top:18px">
-        <div class="lbl" style="margin-bottom:8px;font-weight:600;color:var(--ink)">Novo usuário</div>
-        <div class="two"><label>Nome<input id="uNome" required></label><label>Usuário (para entrar)<input id="uUser" autocapitalize="none" autocomplete="off" required></label></div>
-        <div class="two"><label>Senha inicial<input id="uSenha" type="password" autocomplete="new-password" minlength="6" required></label><label>Perfil<select id="uPapel"><option value="operador">Operador</option><option value="admin">Administrador</option></select></label></div>
-        <button type="submit" class="pri">Cadastrar usuário</button>
+        <div class="lbl" style="margin-bottom:8px;font-weight:600;color:var(--ink)">Liberar acesso para uma pessoa</div>
+        <div class="two"><label>Nome<input id="uNome" required></label><label>E-mail da pessoa<input id="uEmail" type="email" autocapitalize="none" autocomplete="off" required></label></div>
+        <div class="two"><label>Perfil<select id="uPapel"><option value="operador">Operador</option><option value="admin">Administrador</option></select></label><div></div></div>
+        <button type="submit" class="pri">Liberar acesso</button>
         <div id="uMsg" class="mute" style="font-size:14px;margin-top:8px"></div>
       </form>
     </div>
@@ -456,35 +457,43 @@ td.a button{min-height:36px;padding:0 10px;font-size:14px;background:transparent
     <img src="logo-emblema-160.png" alt="Logo da Igreja Batista dos Milagres" width="96" height="96">
     <h1>Igreja Batista dos Milagres</h1>
     <div class="bs">Tesouraria</div>
+    <div id="lgEspera" class="rc"><p class="mute" style="text-align:center;margin:8px 0 0">Conectando…</p></div>
     <form id="lgForm" class="hidden" autocomplete="on">
-      <label>Usuário<input id="lgUser" autocapitalize="none" autocomplete="username" required></label>
+      <label>E-mail<input id="lgEmail" type="email" autocapitalize="none" autocomplete="username" required></label>
       <label>Senha<input id="lgSenha" type="password" autocomplete="current-password" required></label>
       <button type="submit" class="pri">Entrar</button>
       <div id="lgMsg" class="lmsg"></div>
-      <div style="text-align:center"><button type="button" class="lk" id="lgEsq">Esqueci minha senha</button></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button type="button" class="lk" id="lgCad">Primeiro acesso: criar minha senha</button><button type="button" class="lk" id="lgEsq">Esqueci minha senha</button></div>
     </form>
-    <form id="paForm" class="hidden" autocomplete="off">
-      <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Primeiro acesso: crie o usuário <b>administrador</b>. Depois você poderá cadastrar os outros tesoureiros em Ajustes.</p>
-      <label>Seu nome<input id="paNome" required></label>
-      <label>Usuário (para entrar)<input id="paUser" autocapitalize="none" autocomplete="username" required></label>
-      <label>Senha (mínimo 6 caracteres)<input id="paSenha" type="password" autocomplete="new-password" minlength="6" required></label>
-      <label>Repita a senha<input id="paSenha2" type="password" autocomplete="new-password" minlength="6" required></label>
-      <button type="submit" class="pri">Criar administrador</button>
-      <div id="paMsg" class="lmsg"></div>
+    <form id="cadForm" class="hidden" autocomplete="off">
+      <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Use o e-mail que o administrador liberou para você e crie a sua senha.</p>
+      <label>Seu nome<input id="cadNome" required></label>
+      <label>E-mail<input id="cadEmail" type="email" autocapitalize="none" autocomplete="username" required></label>
+      <label>Senha (mínimo 6 caracteres)<input id="cadSenha" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repita a senha<input id="cadSenha2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <button type="submit" class="pri">Criar senha e entrar</button>
+      <div id="cadMsg" class="lmsg"></div>
+      <div style="text-align:center"><button type="button" class="lk" data-volta="1">Voltar para o login</button></div>
     </form>
-    <form id="rcForm" class="hidden" autocomplete="off">
-      <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Operadores: peça a um administrador para redefinir sua senha em Ajustes. Administradores: use o código de recuperação anotado no primeiro acesso.</p>
-      <label>Usuário<input id="rcUser" autocapitalize="none" required></label>
-      <label>Código de recuperação<input id="rcCod" autocapitalize="characters" required></label>
-      <label>Nova senha (mínimo 6 caracteres)<input id="rcSenha" type="password" autocomplete="new-password" minlength="6" required></label>
-      <button type="submit" class="pri">Redefinir senha</button>
-      <div id="rcMsg" class="lmsg"></div>
-      <div style="text-align:center"><button type="button" class="lk" id="rcVoltar">Voltar para o login</button></div>
+    <form id="rsForm" class="hidden" autocomplete="off">
+      <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Digite o seu e-mail. Você vai receber um link para criar uma nova senha.</p>
+      <label>E-mail<input id="rsEmail" type="email" autocapitalize="none" required></label>
+      <button type="submit" class="pri">Enviar link</button>
+      <div id="rsMsg" class="lmsg"></div>
+      <div style="text-align:center"><button type="button" class="lk" data-volta="1">Voltar para o login</button></div>
     </form>
-    <div id="rcShow" class="rc hidden">
-      <p style="margin:0;font-size:15px"><b>Anote este código de recuperação</b> e guarde em lugar seguro. Ele é a única forma de recuperar o acesso de administrador se a senha for esquecida, e não será mostrado de novo.</p>
-      <div id="rcCode"></div>
-      <button type="button" class="pri" id="rcOk">Já anotei, entrar no aplicativo</button>
+    <div id="donoBox" class="rc hidden">
+      <p style="margin:0 0 14px;font-size:15px">A tesouraria ainda não tem administrador. Você entrou como <b id="donoEmail"></b>.</p>
+      <p style="margin:0 0 14px;font-size:15px;color:var(--mute)">Se você é o responsável pela tesouraria, confirme abaixo. Esse e-mail será o <b>administrador principal</b>: só ele libera o acesso de outras pessoas.</p>
+      <button type="button" class="pri" id="donoOk">Sou o administrador: configurar a tesouraria</button>
+      <div id="donoMsg" class="lmsg"></div>
+      <div style="text-align:center"><button type="button" class="lk" data-sair="1">Sair</button></div>
+    </div>
+    <div id="esperaBox" class="rc hidden">
+      <p style="margin:0 0 14px;font-size:15px">O e-mail <b id="espEmail"></b> ainda não tem acesso à tesouraria.</p>
+      <p style="margin:0 0 14px;font-size:15px;color:var(--mute)">Peça ao administrador para liberar este e-mail em Ajustes &gt; Usuários. Depois, toque em Tentar de novo.</p>
+      <button type="button" class="pri" id="espDeNovo">Tentar de novo</button>
+      <div style="text-align:center"><button type="button" class="lk" data-sair="1">Sair</button></div>
     </div>
   </div>
 </div>
@@ -514,6 +523,10 @@ const addMes=(k,n)=>{const[y,m]=k.split('-').map(Number);const d=new Date(y,m-1+
 const dataBR=s=>s?s.split('-').reverse().join('/'):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const GS='https://www.gstatic.com/firebasejs/10.12.2/';
+/* configuração do projeto Firebase da igreja (dados públicos por natureza; a proteção está nas regras do Firestore) */
+const FB={apiKey:'AIzaSyAFjU6aRnHezxS6HdogO2EjrlM2sCs2upc',authDomain:'tesouraria-ib-milagres.firebaseapp.com',projectId:'tesouraria-ib-milagres',storageBucket:'tesouraria-ib-milagres.firebasestorage.app',messagingSenderId:'1076229396491',appId:'1:1076229396491:web:8850b20eeb8df75156cf0e'};
+let auth=null,donoEmail='';
 const KINDS=['Nota fiscal','Cupom fiscal','Comprovante de pagamento','Fatura','Boleto','Recibo','Foto','Outro'];
 const FORMAS=['PIX','Dinheiro','Transferência','Cartão','Boleto','Cheque','Débito automático'];
 
@@ -560,7 +573,8 @@ const fixosAtivos=()=>S.f.filter(f=>f.ativo!==false).sort((a,b)=>(a.dia||0)-(b.d
 const totFixos=()=>fixosAtivos().reduce((a,f)=>a+(f.valor||0),0);
 const BL={},URLS={};
 const urlA=a=>URLS[a.id]||(/^blob:/.test(a.url||'')?a.url:'#');
-const blobDe=async a=>BL[a.id]||(await fetch(urlA(a))).blob();
+async function blobDe(a){if(BL[a.id])return BL[a.id];let b;if(modo==='db')b=await lerAnexoNuvem(a.id,a.ct);else b=await (await fetch(urlA(a))).blob();BL[a.id]=b;URLS[a.id]=URL.createObjectURL(b);return b}
+const carregarAnexos=arr=>Promise.all((arr||[]).map(a=>blobDe(a).catch(()=>null)));
 function medias(){const atual=hoje().slice(0,7);let ms=[1,2,3].map(i=>addMes(atual,-i)).filter(k=>doMes(k).length);if(!ms.length)ms=[atual];
   const e=ms.reduce((a,k)=>a+soma(doMes(k),'e'),0)/ms.length;
   const v=ms.reduce((a,k)=>a+doMes(k).filter(x=>x.tipo==='s'&&!x.fixoId).reduce((s,x)=>s+x.valor,0),0)/ms.length;
@@ -595,7 +609,7 @@ function resetForm(){editId=null;$('form').reset();anexosForm=[];renderChips();s
 function editar(id){const x=S.l.find(x=>x.id===id);if(!x)return;editId=id;$('fTit').textContent='Editar lançamento';$('fCancel').classList.remove('hidden');
   setTipo(x.tipo,x.cat);$('valor').value=fmtNum(x.valor);$('data').value=x.data;$('desc').value=x.desc||'';
   opts($('conta'),C.contas.map(c=>c.n),x.conta);$('forma').value=FORMAS.includes(x.forma)?x.forma:'PIX';$('pessoa').value=x.pessoa||'';optsFixo(x.fixoId||'');
-  anexosForm=(x.anexos||[]).map(a=>({...a}));renderChips();scanMsg('');
+  anexosForm=(x.anexos||[]).map(a=>({...a}));renderChips();scanMsg('');carregarAnexos(anexosForm).then(renderChips);
   location.hash='#lancamentos';$('form').scrollIntoView({behavior:'smooth',block:'start'});$('valor').focus();}
 function prefill(o){location.hash='#lancamentos';resetForm();setTipo(o.tipo||'s',o.cat);if(o.valor)$('valor').value=fmtNum(o.valor);if(o.data)$('data').value=o.data;$('desc').value=o.desc||'';if(o.conta)opts($('conta'),C.contas.map(c=>c.n),o.conta);optsFixo(o.fixoId||'');$('form').scrollIntoView({behavior:'smooth',block:'start'});$('valor').focus()}
 
@@ -618,8 +632,17 @@ const idb={db:null,
   del(id){return this.req(this.st('readwrite').delete(id))},
   clear(){return this.req(this.st('readwrite').clear())},
   all(){return new Promise((res,rej)=>{const out={},c=this.st('readonly').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else res(out)};c.onerror=()=>rej(c.error)})}};
+const PARTE=900000;
+async function salvarAnexoNuvem(id,blob,meta){
+  const s=await b64(blob),n=Math.max(1,Math.ceil(s.length/PARTE));
+  if(blob.size>9*1024*1024)throw new Error('arquivo maior que 9 MB');
+  for(let i=0;i<n;i++)await db.doc('anexos/'+id+'/p/'+String(i).padStart(3,'0')).set({d:s.slice(i*PARTE,(i+1)*PARTE)});
+  await db.doc('anexos/'+id).set({id,nome:meta.nome,ct:meta.ct||blob.type,tam:blob.size,partes:n,por:atual?atual.email:'',em:Date.now()});
+}
+async function lerAnexoNuvem(id,ct){const q=await db.collection('anexos/'+id+'/p').get();const s=q.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d).join('');if(!s)throw new Error('anexo não encontrado');const bin=atob(s),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:ct||'application/octet-stream'})}
 async function guardar(blob,nome,ct,kind){
   const id=uid();
+  if(modo==='db'){try{await salvarAnexoNuvem(id,blob,{nome,ct});BL[id]=blob;URLS[id]=URL.createObjectURL(blob);return{id,nome,ct,kind}}catch(e){toast('Não foi possível enviar o arquivo: '+errMsg(e))}}
   if(modo!=='demo'&&idb.db){try{await idb.put(id,blob);BL[id]=blob;URLS[id]=URL.createObjectURL(blob);return{id,nome,ct,kind}}catch(e){toast('Não foi possível guardar o arquivo neste aparelho: '+errMsg(e))}}
   BL[id]=blob;URLS[id]=URL.createObjectURL(blob);return{id,nome,ct,kind,temp:true};
 }
@@ -640,8 +663,8 @@ async function arquivos(files,ler){
       let blob,leitura=null,texto='',ct;
       if(ehPdf(f,f.name)){scanMsg('Abrindo o PDF…');ct='application/pdf';blob=f.type?f:new Blob([f],{type:ct});
         if(ler){texto=await pdfTexto(blob);try{const r=await pdfCanvases(blob,2,2000);leitura=await Promise.all(r.canvases.map(c=>toBlob(c,.9)))}catch(e){}}}
-      else{scanMsg('Preparando a imagem…');ct='image/jpeg';try{blob=await toBlob(await imgCanvas(f,2000),.88)}catch(e){scanMsg('Formato de imagem não suportado. Tente JPG ou PNG.','err');continue}leitura=[blob]}
-      scanMsg('Salvando o anexo…');
+      else{scanMsg('Preparando a imagem…');ct='image/jpeg';try{const cv=await imgCanvas(f,2000);leitura=[await toBlob(cv,.9)];blob=await toBlob(canvasDe(cv,cv.width,cv.height,1600),.8)}catch(e){scanMsg('Formato de imagem não suportado. Tente JPG ou PNG.','err');continue}}
+      scanMsg(modo==='db'?'Enviando o anexo para a nuvem…':'Salvando o anexo…');
       const kind=anexosForm.length?'Comprovante de pagamento':(ct==='application/pdf'?'Fatura':'Nota fiscal');
       const a=await guardar(blob,ct==='image/jpeg'?nome.replace(/\.(heic|heif|png|webp)$/i,'.jpg'):nome,ct,kind);
       anexosForm.push(a);renderChips();
@@ -792,23 +815,37 @@ $('cKeyTirar').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('cKeyMs
 
 /* ---------- backup ---------- */
 $('bkBaixar').onclick=async()=>{$('bkMsg').textContent='Preparando o backup…';try{
-  const anexos={};for(const[k,b]of Object.entries(BL)){if([...S.l,...S.x].some(x=>(x.anexos||[]).some(a=>a.id===k)))anexos[k]={type:b.type,data:await b64(b)}}
+  const anexos={};const todos=[...S.l,...S.x].flatMap(x=>x.anexos||[]);let i=0;for(const a of todos){i++;$('bkMsg').textContent='Copiando anexo '+i+' de '+todos.length+'…';try{const b=await blobDe(a);anexos[a.id]={type:b.type,data:await b64(b)}}catch(e){}}
   log('backup','Baixou backup',S.l.length+' lançamentos');const o={app:'tesouraria-igreja',versao:2,exportado:new Date().toISOString(),por:atual&&atual.nome,C:cfgSalva?C:null,l:S.l,f:S.f,a:S.a,u:S.u,g:S.g,x:S.x,anexos};
   await downloads.save({filename:'backup-tesouraria-'+hoje()+'.json',data:new Blob([JSON.stringify(o)],{type:'application/json'})});
   try{localStorage.setItem('tesouraria-ultimo-backup',hoje())}catch(e){}
   $('bkMsg').textContent='Backup baixado com '+S.l.length+' lançamentos e '+Object.keys(anexos).length+' anexos.'}catch(e){$('bkMsg').textContent='Não foi possível gerar o backup: '+errMsg(e)}};
 let bkPend=null;
-$('bkRest').onclick=()=>{if(!ehAdm())return;if(bkPend){restaurar(bkPend);return}$('bkIn').click()};
-$('bkIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='tesouraria-igreja')throw new Error('arquivo não é um backup deste aplicativo');bkPend=o;$('bkRest').textContent='Confirmar restauração';$('bkMsg').textContent='Backup de '+new Date(o.exportado).toLocaleString('pt-BR')+' com '+(o.l||[]).length+' lançamentos. Restaurar substitui todos os dados atuais deste aparelho. Toque em Confirmar restauração para continuar.'}catch(err){$('bkMsg').textContent='Não foi possível ler o backup: '+errMsg(err)}};
-async function restaurar(o){bkPend=null;$('bkRest').textContent='Restaurar backup';$('bkMsg').textContent='Restaurando…';try{
-  await idb.clear();Object.values(URLS).forEach(u=>URL.revokeObjectURL(u));Object.keys(BL).forEach(k=>{delete BL[k];delete URLS[k]});
-  for(const[k,v]of Object.entries(o.anexos||{})){const bin=atob(v.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const b=new Blob([u8],{type:v.type});await idb.put(k,b);BL[k]=b;URLS[k]=URL.createObjectURL(b)}
-  const quem=atual;S={l:o.l||[],f:o.f||[],a:o.a||[],u:(o.u&&o.u.length)?o.u:S.u,g:o.g||[],x:o.x||[]};if(o.C){C={...PADRAO,...o.C};cfgSalva=true}
-  log('backup','Restaurou backup','Backup de '+new Date(o.exportado).toLocaleString('pt-BR')+' com '+S.l.length+' lançamentos');local.save();render();fillCfg();
-  $('bkMsg').textContent='Backup restaurado: '+S.l.length+' lançamentos.';if(!S.u.some(u=>u.id===(quem&&quem.id)&&u.ativo!==false)){sair('restauração de backup')}}catch(e){$('bkMsg').textContent='Não foi possível restaurar: '+errMsg(e)}}
+$('bkRest').onclick=()=>{if(!ehAdm())return;if(bkPend){const o=bkPend;bkPend=null;$('bkRest').textContent='Importar backup para a nuvem';importar(o,'backup de '+new Date(o.exportado).toLocaleString('pt-BR'));return}$('bkIn').click()};
+$('bkIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='tesouraria-igreja')throw new Error('arquivo não é um backup deste aplicativo');bkPend=o;$('bkRest').textContent='Confirmar importação';$('bkMsg').textContent='Backup de '+new Date(o.exportado).toLocaleString('pt-BR')+' com '+(o.l||[]).length+' lançamentos. Importar adiciona esses dados à nuvem; lançamentos com o mesmo código são substituídos. Toque em Confirmar importação para continuar.'}catch(err){$('bkMsg').textContent='Não foi possível ler o backup: '+errMsg(err)}};
+async function importar(o,origem){
+  if(modo!=='db'||!ehAdm())return;const m=$('bkMsg');
+  try{
+    const lanc=[...(o.l||[]),...(o.x||[])];let n=0;
+    for(const[k,v]of Object.entries(o.anexos||{})){n++;m.textContent='Enviando anexo '+n+' de '+Object.keys(o.anexos).length+'…';const bin=atob(v.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const b=new Blob([u8],{type:v.type});const meta=lanc.flatMap(x=>x.anexos||[]).find(a=>a.id===k)||{nome:k,ct:v.type};if(!(await db.doc('anexos/'+k).get()).exists)await salvarAnexoNuvem(k,b,{nome:meta.nome,ct:meta.ct||v.type});BL[k]=b;URLS[k]=URL.createObjectURL(b)}
+    m.textContent='Enviando lançamentos…';
+    const itens=[...lanc.map(x=>['lancamentos',x]),...(o.f||[]).map(x=>['fixos',x]),...(o.a||[]).map(x=>['analises',x]),...(o.g||[]).map(x=>['historico',{...x,importado:true,email:atual.email,resumo:(x.resumo||'')+' [importado: registrado originalmente por '+(x.un||'?')+']'}])];
+    for(let i=0;i<itens.length;i+=400){const b=db.batch();itens.slice(i,i+400).forEach(([c,x])=>{const {temp,...y}=x;if(y.anexos)y.anexos=y.anexos.map(({temp,...a})=>a);b.set(db.doc(c+'/'+y.id),y)});await b.commit();m.textContent='Enviando… '+Math.min(i+400,itens.length)+' de '+itens.length}
+    if(o.C)await db.doc('config/geral').set({...PADRAO,...o.C});
+    log('backup','Importou dados para a nuvem',origem+' · '+lanc.length+' lançamentos · '+Object.keys(o.anexos||{}).length+' anexos');
+    m.textContent='Importação concluída: '+lanc.length+' lançamentos e '+Object.keys(o.anexos||{}).length+' anexos.';return true
+  }catch(e){m.textContent='Não foi possível importar: '+errMsg(e);return false}
+}
+function dadosLocais(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');return o}catch(e){return{}}}
+function verMigracao(){const o=dadosLocais(),tem=((o.l||[]).length+(o.x||[]).length)>0&&!localStorage.getItem('tesouraria-migrado');$('bkMigrar').classList.toggle('hidden',!tem);
+  if(tem&&ehAdm())aviso('Este aparelho tem '+((o.l||[]).length)+' lançamentos guardados de antes da nuvem.','Enviar para a nuvem',()=>{location.hash='#ajustes';aviso('');$('bkMigrar').scrollIntoView({block:'center'})})}
+$('bkMigrar').onclick=async()=>{if(!ehAdm())return;const o=dadosLocais();const anexos={};
+  try{await idb.open();const all=await idb.all();for(const[k,b]of Object.entries(all))anexos[k]={type:b.type,data:await b64(b)}}catch(e){}
+  if(await importar({...o,anexos},'dados guardados neste aparelho')){try{localStorage.setItem('tesouraria-migrado',new Date().toISOString())}catch(e){}$('bkMigrar').classList.add('hidden');aviso('')}};
 
 /* ---------- visualizador ---------- */
-function verAnexos(id){const x=S.l.find(x=>x.id===id)||S.x.find(x=>x.id===id);if(!x)return;
+async function verAnexos(id){const x=S.l.find(x=>x.id===id)||S.x.find(x=>x.id===id);if(!x)return;
+  $('vTit').textContent='Carregando anexos…';$('vBody').innerHTML='<p class="mute">Baixando os arquivos…</p>';$('viewer').classList.remove('hidden');await carregarAnexos(x.anexos);
   $('vTit').textContent=(x.desc||x.cat)+' — '+brl(x.valor);
   $('vBody').innerHTML=(x.anexos||[]).map(a=>{const u=esc(urlA(a));return a.ct==='application/pdf'||/\.pdf$/i.test(a.nome)?'<figure><a href="'+u+'" target="_blank" rel="noopener">Abrir PDF: '+esc(a.nome)+'</a><figcaption>'+esc(a.kind||'')+'</figcaption></figure>':'<figure><a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="'+esc(a.kind||'Anexo')+'" loading="lazy"></a><figcaption>'+esc(a.kind||'')+' · '+esc(a.nome)+'</figcaption></figure>'}).join('')||'<p class="mute">Sem anexos.</p>';
   $('viewer').classList.remove('hidden');$('vClose').focus()}
@@ -1144,7 +1181,7 @@ $('form').onsubmit=async ev=>{ev.preventDefault();
   const antigo=editId&&S.l.find(x=>x.id===editId);
   let anexos=anexosForm.map(a=>({...a}));
   const temp=anexos.filter(a=>a.temp);
-  if(temp.length&&modo!=='demo'){anexos=anexos.filter(a=>!a.temp);toast(temp.length+' anexo(s) não puderam ser guardados neste aparelho.')}
+  if(temp.length&&modo!=='demo'){anexos=anexos.filter(a=>!a.temp);toast(temp.length+' anexo(s) não puderam ser enviados e ficaram de fora. Tente anexar de novo.')}
   const o={id:editId||uid(),tipo,valor,data:$('data').value,cat:$('cat').value,desc:$('desc').value.trim(),conta:$('conta').value,forma:$('forma').value,pessoa:$('pessoa').value.trim(),fixoId:tipo==='s'?$('fixo').value:'',anexos:anexos.map(({temp,...a})=>a),criado:antigo?antigo.criado:Date.now(),criadoPor:antigo?antigo.criadoPor:eu()};
   if(antigo){const df=diffLanc(antigo,o);if(!df){$('fMsg').textContent='Nada foi alterado.';resetForm();return}o.alteradoPor=eu();o.alteradoEm=Date.now();log('lanc','Alterou lançamento',(o.desc||o.cat)+' · '+df,o.id)}
   else log('lanc',tipo==='e'?'Registrou entrada':'Registrou saída',(o.desc||o.cat)+' · '+brl(o.valor)+' · '+dataBR(o.data)+' · '+o.conta+(o.anexos.length?' · '+o.anexos.length+' anexo(s)':''),o.id);
@@ -1199,105 +1236,100 @@ function entrarDemo(){demoBak={S,C,cfgSalva,modo};modo='demo';S={...gerarDemo(),
 function sairDemo(){({S,C,cfgSalva,modo}=demoBak);demoBak=null;aviso('');if(modo==='db')conectar();if(modo==='local'){usarLocal();resetForm();return}resetForm();render()}
 
 /* ---------- login, permissões e histórico ---------- */
-const SES='tesouraria-sessao';
 const ehAdm=()=>!!atual&&atual.papel==='admin';
-const eu=()=>atual?{id:atual.id,nome:atual.nome}:{id:'sistema',nome:'Sistema'};
-function log(tipo,acao,resumo,ref){const u=eu();S.g.push({id:uid(),ts:Date.now(),uid:u.id,un:u.nome,tipo,acao,resumo:String(resumo||'').slice(0,400),ref:ref||''});if(modo==='local')local.save()}
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function hashSenha(senha,salt){if(!crypto.subtle)throw new Error('abra o aplicativo pelo endereço https');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
-const novoSalt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
-const normU=s=>semAc(s).toLowerCase().replace(/\s+/g,'');
-function codigoRec(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));let s='';r.forEach((v,i)=>{s+=A[v%A.length];if(i%4===3&&i<11)s+='-'});return s}
+const eu=()=>atual?{id:atual.id,nome:atual.nome,email:atual.email}:{id:'sistema',nome:'Sistema'};
+function log(tipo,acao,resumo,ref){const u=eu(),g={id:uid(),ts:Date.now(),uid:u.id,un:u.nome,email:u.email||'',tipo,acao,resumo:String(resumo||'').slice(0,400),ref:ref||''};
+  if(modo==='db'){db.doc('historico/'+g.id).set(g).catch(e=>console.warn('histórico',e))}else{S.g.push(g);if(modo==='local')local.save()}}
 const CAMPOS=[['tipo','Tipo',v=>v==='e'?'Entrada':'Saída'],['valor','Valor',brl],['data','Data',dataBR],['cat','Categoria'],['desc','Descrição'],['conta','Conta'],['forma','Forma'],['pessoa','Pessoa'],['fixoId','Despesa fixa',v=>v?((S.f.find(f=>f.id===v)||{}).nome||'?'):'nenhuma']];
 function diffLanc(a,b){const d=CAMPOS.filter(([k])=>(a[k]||'')!==(b[k]||'')).map(([k,l,f])=>l+': '+(f?f(a[k]):(a[k]||'—'))+' → '+(f?f(b[k]):(b[k]||'—')));const na=(a.anexos||[]).length,nb=(b.anexos||[]).length;if(na!==nb||(a.anexos||[]).some((x,i)=>!b.anexos[i]||b.anexos[i].id!==x.id))d.push('Anexos: '+na+' → '+nb);return d.join('; ')}
 function diffCfg(a,b){const d=[];if(a.nome!==b.nome)d.push('Nome: '+a.nome+' → '+b.nome);if((a.cnpj||'')!==(b.cnpj||''))d.push('CNPJ alterado');if(JSON.stringify(a.contas)!==JSON.stringify(b.contas))d.push('Contas: '+b.contas.map(c=>c.n+' (inicial '+brl(c.ini)+')').join(', '));if(a.catE.join()!==b.catE.join())d.push('Categorias de entrada alteradas');if(a.catS.join()!==b.catS.join())d.push('Categorias de saída alteradas');return d.join('; ')||'sem mudanças'}
-
-function telaLogin(qual){$('login').classList.remove('hidden');['lgForm','paForm','rcForm','rcShow'].forEach(i=>$(i).classList.toggle('hidden',i!==qual));setTimeout(()=>{const f=$(qual).querySelector('input');f&&f.focus()},50)}
-function portao(){
-  if(modo==='demo')return;
-  if(!S.u.length){telaLogin('paForm');return}
-  let s=null;try{s=JSON.parse(sessionStorage.getItem(SES)||'null')}catch(e){}
-  const u=s&&S.u.find(u=>u.id===s.id&&u.ativo!==false);
-  if(u&&Date.now()-s.ts<INATIVO)entrar(u,false);else{atual=null;telaLogin('lgForm')}
+const normE=s=>String(s||'').trim().toLowerCase();
+const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/email-already-in-use':'Este e-mail já tem senha. Volte e use Entrar ou Esqueci minha senha.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/network-request-failed':'Sem conexão com a internet.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.'};
+const errA=e=>ERR[e&&e.code]||('Erro: '+errMsg(e));
+function telaLogin(qual){$('login').classList.remove('hidden');['lgEspera','lgForm','cadForm','rsForm','donoBox','esperaBox'].forEach(i=>$(i).classList.toggle('hidden',i!==qual));setTimeout(()=>{const f=$(qual).querySelector('input');f&&f.focus()},50)}
+document.querySelectorAll('#login [data-volta]').forEach(b=>b.onclick=()=>telaLogin('lgForm'));
+document.querySelectorAll('#login [data-sair]').forEach(b=>b.onclick=()=>auth&&auth.signOut());
+$('lgCad').onclick=()=>{$('cadEmail').value=$('lgEmail').value;telaLogin('cadForm')};
+$('lgEsq').onclick=()=>{$('rsEmail').value=$('lgEmail').value;telaLogin('rsForm')};
+$('lgForm').onsubmit=async e=>{e.preventDefault();$('lgMsg').textContent='Entrando…';try{await auth.signInWithEmailAndPassword(normE($('lgEmail').value),$('lgSenha').value);$('lgMsg').textContent='';$('lgSenha').value=''}catch(err){$('lgMsg').textContent=errA(err)}};
+$('cadForm').onsubmit=async e=>{e.preventDefault();const m=$('cadMsg');if($('cadSenha').value!==$('cadSenha2').value){m.textContent='As senhas não conferem.';return}
+  m.textContent='Criando…';try{const r=await auth.createUserWithEmailAndPassword(normE($('cadEmail').value),$('cadSenha').value);await r.user.updateProfile({displayName:$('cadNome').value.trim()});m.textContent='';$('cadSenha').value=$('cadSenha2').value='';aoEntrar(r.user)}catch(err){m.textContent=errA(err)}};
+$('rsForm').onsubmit=async e=>{e.preventDefault();try{await auth.sendPasswordResetEmail(normE($('rsEmail').value));$('rsMsg').style.color='var(--sky)';$('rsMsg').textContent='Se este e-mail estiver cadastrado, o link chega em alguns minutos. Confira também a caixa de spam.'}catch(err){$('rsMsg').style.color='';$('rsMsg').textContent=errA(err)}};
+let subAc=null,entrando=false;
+async function aoEntrar(user){
+  if(entrando)return;entrando=true;
+  try{
+    if(!user){pararSubs();atual=null;$('bSair').classList.add('hidden');document.body.classList.remove('op');S={l:[],f:[],a:[],u:[],g:[],x:[]};carregado=false;telaLogin('lgForm');return}
+    telaLogin('lgEspera');const email=normE(user.email);
+    const dono=await db.doc('meta/dono').get();
+    if(!dono.exists){$('donoEmail').textContent=email;telaLogin('donoBox');return}
+    donoEmail=dono.data().email;
+    const ac=await db.doc('acessos/'+email).get();
+    if(!ac.exists||ac.data().ativo===false){$('espEmail').textContent=email;telaLogin('esperaBox');return}
+    const d=ac.data();atual={id:user.uid,email,nome:d.nome||user.displayName||email,papel:d.papel};
+    modo='db';entrar();conectar();
+    if(subAc)subAc();subAc=db.doc('acessos/'+email).onSnapshot(s=>{if(!s.exists||s.data().ativo===false){toast('Seu acesso foi desativado pelo administrador');auth.signOut();return}const n=s.data();if(atual&&(n.papel!==atual.papel||n.nome!==atual.nome)){atual.papel=n.papel;atual.nome=n.nome||atual.nome;entrar()}},()=>{});
+    if(sessionStorage.getItem('tesouraria-entrou')!==user.uid){sessionStorage.setItem('tesouraria-entrou',user.uid);log('acesso','Entrou no aplicativo',user.email)}
+  }catch(err){$('lgMsg').textContent='Não foi possível verificar o acesso: '+errMsg(err);telaLogin('lgForm')}
+  finally{entrando=false}
 }
-function entrar(u,registrar){
-  atual=u;try{sessionStorage.setItem(SES,JSON.stringify({id:u.id,ts:Date.now()}))}catch(e){}
-  if(registrar){log('acesso','Entrou no aplicativo','');local.save()}
+$('espDeNovo').onclick=()=>aoEntrar(auth.currentUser);
+$('donoOk').onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=normE(u.email),m=$('donoMsg');m.textContent='Configurando…';
+  try{const b=db.batch();b.set(db.doc('meta/dono'),{email,uid:u.uid,em:Date.now()});b.set(db.doc('acessos/'+email),{email,nome:u.displayName||email,papel:'admin',ativo:true,criado:Date.now(),por:email});await b.commit();
+    const g={id:uid(),ts:Date.now(),uid:u.uid,un:u.displayName||email,email,tipo:'user',acao:'Configurou a tesouraria como administrador principal',resumo:email,ref:''};await db.doc('historico/'+g.id).set(g);
+    m.textContent='';aoEntrar(u)}catch(err){m.textContent='Não foi possível configurar: '+errMsg(err)}};
+function entrar(){
   $('login').classList.add('hidden');$('bSair').classList.remove('hidden');
-  $('bs').textContent='Tesouraria · '+u.nome.split(' ')[0]+(u.papel==='admin'?' (administrador)':'');
-  document.body.classList.toggle('op',u.papel!=='admin');
-  ['lgSenha','paSenha','paSenha2','rcSenha'].forEach(i=>$(i).value='');
-  render();renderUsuarios();rota();
+  $('bs').textContent='Tesouraria · '+atual.nome.split(' ')[0]+(atual.papel==='admin'?' (administrador)':'');
+  document.body.classList.toggle('op',atual.papel!=='admin');
+  render();renderUsuarios();rota();verMigracao();
 }
-function sair(motivo){if(atual){log('acesso',motivo?'Saiu ('+motivo+')':'Saiu do aplicativo','');local.save()}atual=null;try{sessionStorage.removeItem(SES)}catch(e){}$('bSair').classList.add('hidden');document.body.classList.remove('op');if(modo==='demo')sairDemo();telaLogin('lgForm')}
+function sair(motivo){if(atual)log('acesso',motivo?'Saiu ('+motivo+')':'Saiu do aplicativo','');try{sessionStorage.removeItem('tesouraria-entrou')}catch(e){}if(modo==='demo')sairDemo();setTimeout(()=>auth&&auth.signOut(),300)}
 $('bSair').onclick=()=>sair();
-const INATIVO=20*60*1000;let ultAtiv=Date.now();
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ultAtiv=Date.now();if(atual){try{sessionStorage.setItem(SES,JSON.stringify({id:atual.id,ts:ultAtiv}))}catch(e){}}},{passive:true}));
+const INATIVO=30*60*1000;let ultAtiv=Date.now();
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ultAtiv=Date.now()},{passive:true}));
 setInterval(()=>{if(atual&&modo!=='demo'&&Date.now()-ultAtiv>INATIVO)sair('inatividade')},30000);
-let falhas=0,bloqAte=0;
-$('lgForm').onsubmit=async e=>{e.preventDefault();const m=$('lgMsg');
-  if(Date.now()<bloqAte){m.textContent='Muitas tentativas. Aguarde '+Math.ceil((bloqAte-Date.now())/1000)+' segundos.';return}
-  const un=normU($('lgUser').value),u=S.u.find(u=>u.usuario===un);m.textContent='Verificando…';
-  try{const ok=u&&u.ativo!==false&&await hashSenha($('lgSenha').value,u.salt)===u.hash;
-    if(!ok){falhas++;log('acesso','Tentativa de acesso recusada','Usuário digitado: '+un.slice(0,40));local.save();if(falhas>=5){bloqAte=Date.now()+60000;falhas=0}m.textContent=u&&u.ativo===false?'Este usuário está desativado.':'Usuário ou senha incorretos.';return}
-    falhas=0;m.textContent='';entrar(u,true)}catch(err){m.textContent='Não foi possível entrar: '+errMsg(err)}};
-$('lgEsq').onclick=()=>telaLogin('rcForm');
-$('rcVoltar').onclick=()=>telaLogin('lgForm');
-let recPend=null;
-$('paForm').onsubmit=async e=>{e.preventDefault();const m=$('paMsg');
-  if(S.u.length){telaLogin('lgForm');return}
-  if($('paSenha').value!==$('paSenha2').value){m.textContent='As senhas não conferem.';return}
-  const un=normU($('paUser').value);if(un.length<3){m.textContent='O usuário precisa ter pelo menos 3 letras.';return}
-  try{m.textContent='Criando…';const salt=novoSalt(),cod=codigoRec(),rs=novoSalt();
-    const u={id:uid(),nome:$('paNome').value.trim(),usuario:un,papel:'admin',salt,hash:await hashSenha($('paSenha').value,salt),rec:{salt:rs,hash:await hashSenha(cod.replace(/-/g,''),rs)},ativo:true,criado:Date.now()};
-    S.u.push(u);atual=u;log('user','Criou o primeiro administrador',u.nome+' ('+u.usuario+')',u.id);local.save();
-    m.textContent='';$('rcCode').textContent=cod;recPend=u;telaLogin('rcShow')}catch(err){m.textContent='Não foi possível criar: '+errMsg(err)}};
-$('rcOk').onclick=()=>{if(recPend){const u=recPend;recPend=null;entrar(u,true)}};
-$('rcForm').onsubmit=async e=>{e.preventDefault();const m=$('rcMsg'),u=S.u.find(u=>u.usuario===normU($('rcUser').value));
-  try{const ok=u&&u.rec&&await hashSenha($('rcCod').value.toUpperCase().replace(/[^A-Z0-9]/g,''),u.rec.salt)===u.rec.hash;
-    if(!ok){m.textContent='Usuário ou código incorretos.';log('acesso','Tentativa de recuperação recusada','');local.save();return}
-    if($('rcSenha').value.length<6){m.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
-    u.salt=novoSalt();u.hash=await hashSenha($('rcSenha').value,u.salt);u.ativo=true;atual=u;log('acesso','Redefiniu a senha com o código de recuperação',u.nome,u.id);local.save();
-    $('rcCod').value='';m.textContent='';entrar(u,true)}catch(err){m.textContent='Erro: '+errMsg(err)}};
 
 /* usuários (administrador) */
-let uReset=null;
 function renderUsuarios(){
-  if(!$('uLista'))return;const admins=S.u.filter(u=>u.papel==='admin'&&u.ativo!==false).length;
-  $('uLista').innerHTML='<table class="stack"><thead><tr><th>Nome</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>'+S.u.map(u=>{const ultimoAdm=u.papel==='admin'&&u.ativo!==false&&admins<=1,euMesmo=atual&&u.id===atual.id;
-    return '<tr><td>'+esc(u.nome)+'<small>'+esc(u.usuario)+(euMesmo?' · você':'')+'</small></td><td>'+(u.papel==='admin'?'Administrador':'Operador')+'</td><td>'+(u.ativo===false?'<span class="st at">Desativado</span>':'<span class="st ok">Ativo</span>')+'</td><td class="a">'+
-    (uReset===u.id?'<input id="uNova" type="password" placeholder="Nova senha" autocomplete="new-password" style="max-width:150px;display:inline-block;min-height:36px;padding:4px 8px"><button data-uok="'+esc(u.id)+'">Salvar</button><button data-unao="1">Voltar</button>':
-    '<button data-ures="'+esc(u.id)+'">Redefinir senha</button>'+(ultimoAdm||euMesmo?'':'<button data-upapel="'+esc(u.id)+'">'+(u.papel==='admin'?'Tornar operador':'Tornar administrador')+'</button><button data-uat="'+esc(u.id)+'">'+(u.ativo===false?'Reativar':'Desativar')+'</button>'))+'</td></tr>'}).join('')+'</tbody></table>';
+  if(!$('uLista'))return;
+  const lst=[...S.u].sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  $('uLista').innerHTML=lst.length?'<table class="stack"><thead><tr><th>Nome</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>'+lst.map(u=>{const princ=u.email===donoEmail,euMesmo=atual&&u.email===atual.email;
+    return '<tr><td>'+esc(u.nome)+'<small>'+esc(u.email)+(princ?' · administrador principal':'')+(euMesmo?' · você':'')+'</small></td><td>'+(u.papel==='admin'?'Administrador':'Operador')+'</td><td>'+(u.ativo===false?'<span class="st at">Desativado</span>':'<span class="st ok">Liberado</span>')+'</td><td class="a"><button data-ures="'+esc(u.email)+'">Enviar link de senha</button>'+(princ||euMesmo?'':'<button data-upapel="'+esc(u.email)+'">'+(u.papel==='admin'?'Tornar operador':'Tornar administrador')+'</button><button data-uat="'+esc(u.email)+'">'+(u.ativo===false?'Reativar':'Desativar')+'</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="mute">Nenhum usuário liberado ainda.</p>';
 }
 $('uLista').onclick=async e=>{const b=e.target.closest('button');if(!b||!ehAdm())return;
-  if(b.dataset.ures){uReset=b.dataset.ures;renderUsuarios();$('uNova').focus();return}
-  if(b.dataset.unao){uReset=null;renderUsuarios();return}
-  const u=S.u.find(u=>u.id===(b.dataset.uok||b.dataset.upapel||b.dataset.uat));if(!u)return;
-  if(b.dataset.uok){const s=$('uNova').value;if(s.length<6){toast('A senha precisa ter pelo menos 6 caracteres');return}u.salt=novoSalt();u.hash=await hashSenha(s,u.salt);uReset=null;log('user','Redefiniu a senha de usuário',u.nome+' ('+u.usuario+')',u.id);toast('Senha de '+u.nome+' redefinida')}
-  if(b.dataset.upapel){u.papel=u.papel==='admin'?'operador':'admin';log('user','Alterou o perfil de usuário',u.nome+' agora é '+(u.papel==='admin'?'administrador':'operador'),u.id)}
-  if(b.dataset.uat){u.ativo=u.ativo===false;log('user',u.ativo?'Reativou usuário':'Desativou usuário',u.nome+' ('+u.usuario+')',u.id)}
-  local.save();renderUsuarios()};
-$('uForm').onsubmit=async e=>{e.preventDefault();if(!ehAdm())return;const m=$('uMsg'),un=normU($('uUser').value);
-  if(un.length<3){m.textContent='O usuário precisa ter pelo menos 3 letras.';return}
-  if(S.u.some(u=>u.usuario===un)){m.textContent='Já existe um usuário com esse nome de acesso.';return}
-  const salt=novoSalt(),u={id:uid(),nome:$('uNome').value.trim(),usuario:un,papel:$('uPapel').value,salt,hash:await hashSenha($('uSenha').value,salt),ativo:true,criado:Date.now()};
-  if(u.papel==='admin'){const cod=codigoRec(),rs=novoSalt();u.rec={salt:rs,hash:await hashSenha(cod.replace(/-/g,''),rs)};m.textContent='Usuário criado. Entregue a '+u.nome+' o código de recuperação: '+cod}
-  else m.textContent='Usuário '+u.nome+' criado. Para entrar, use "'+un+'" e a senha inicial; a senha pode ser trocada depois em Ajustes.';
-  S.u.push(u);log('user','Cadastrou usuário',u.nome+' ('+un+') · '+(u.papel==='admin'?'administrador':'operador'),u.id);local.save();$('uForm').reset();renderUsuarios()};
-$('mpForm').onsubmit=async e=>{e.preventDefault();const m=$('mpMsg');if(!atual)return;
+  const em=b.dataset.ures||b.dataset.upapel||b.dataset.uat,u=S.u.find(u=>u.email===em);if(!u)return;
+  try{
+    if(b.dataset.ures){await auth.sendPasswordResetEmail(u.email);log('user','Enviou link de redefinição de senha',u.nome+' ('+u.email+')',u.email);toast('Link enviado para '+u.email)}
+    if(b.dataset.upapel){const papel=u.papel==='admin'?'operador':'admin';await db.doc('acessos/'+u.email).update({papel});log('user','Alterou o perfil de usuário',u.nome+' agora é '+(papel==='admin'?'administrador':'operador'),u.email)}
+    if(b.dataset.uat){const ativo=u.ativo===false;await db.doc('acessos/'+u.email).update({ativo});log('user',ativo?'Reativou o acesso de usuário':'Desativou o acesso de usuário',u.nome+' ('+u.email+')',u.email)}
+  }catch(err){toast('Não foi possível: '+errMsg(err))}};
+$('uForm').onsubmit=async e=>{e.preventDefault();if(!ehAdm())return;const m=$('uMsg'),email=normE($('uEmail').value),nome=$('uNome').value.trim();
+  if(S.u.some(u=>u.email===email)){m.textContent='Este e-mail já está na lista.';return}
+  try{await db.doc('acessos/'+email).set({email,nome,papel:$('uPapel').value,ativo:true,criado:Date.now(),por:atual.email});
+    log('user','Liberou acesso',nome+' ('+email+') · '+($('uPapel').value==='admin'?'administrador':'operador'),email);
+    m.textContent='Acesso liberado. Envie a '+nome+' o endereço do app e peça para tocar em "Primeiro acesso: criar minha senha" usando o e-mail '+email+'.';$('uForm').reset()}
+  catch(err){m.textContent='Não foi possível liberar: '+errMsg(err)}};
+$('mpForm').onsubmit=async e=>{e.preventDefault();const m=$('mpMsg'),u=auth&&auth.currentUser;if(!u)return;
   if($('mpNova').value!==$('mpNova2').value){m.textContent='As senhas novas não conferem.';return}
-  if(await hashSenha($('mpAtual').value,atual.salt)!==atual.hash){m.textContent='A senha atual está incorreta.';return}
-  atual.salt=novoSalt();atual.hash=await hashSenha($('mpNova').value,atual.salt);log('user','Trocou a própria senha','',atual.id);local.save();$('mpForm').reset();m.textContent='Senha trocada.'};
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('mpAtual').value));await u.updatePassword($('mpNova').value);log('user','Trocou a própria senha','');$('mpForm').reset();m.textContent='Senha trocada.'}catch(err){m.textContent=errA(err)}};
 
 /* cancelamento de lançamentos */
 let cancId=null;
 function abrirCanc(id){const x=S.l.find(x=>x.id===id);if(!x)return;cancId=id;$('cancInfo').textContent=dataBR(x.data)+' · '+(x.desc||x.cat)+' · '+(x.tipo==='e'?'entrada':'saída')+' de '+brl(x.valor);$('cancMot').value='';$('cancDlg').classList.remove('hidden');$('cancMot').focus()}
 $('cancNao').onclick=()=>$('cancDlg').classList.add('hidden');
-$('cancForm').onsubmit=e=>{e.preventDefault();const mot=$('cancMot').value.trim();if(mot.length<3)return;const i=S.l.findIndex(x=>x.id===cancId);if(i<0)return;
-  const x=S.l[i];S.l.splice(i,1);const c={...x,cancelado:{por:eu(),em:Date.now(),motivo:mot}};S.x.push(c);
-  log('canc','Cancelou lançamento',(x.desc||x.cat)+' · '+brl(x.valor)+' · '+dataBR(x.data)+' · Motivo: '+mot,x.id);local.save();$('cancDlg').classList.add('hidden');if(editId===x.id)resetForm();render();
+$('cancForm').onsubmit=async e=>{e.preventDefault();const mot=$('cancMot').value.trim();if(mot.length<3)return;const x=S.l.find(x=>x.id===cancId);if(!x)return;
+  const c={...x,cancelado:{por:eu(),em:Date.now(),motivo:mot}};
+  log('canc','Cancelou lançamento',(x.desc||x.cat)+' · '+brl(x.valor)+' · '+dataBR(x.data)+' · Motivo: '+mot,x.id);
+  if(modo==='db'){try{await db.doc('lancamentos/'+x.id).set(c)}catch(err){toast('Não foi possível cancelar: '+errMsg(err));return}}
+  else{S.l=S.l.filter(y=>y.id!==x.id);S.x.push(c);render()}
+  $('cancDlg').classList.add('hidden');if(editId===x.id)resetForm();
   toast('Lançamento cancelado','Desfazer',()=>restaurarLanc(x.id))};
-function restaurarLanc(id){const i=S.x.findIndex(x=>x.id===id);if(i<0)return;const{cancelado,...x}=S.x[i];S.x.splice(i,1);S.l.push(x);log('canc','Restaurou lançamento cancelado',(x.desc||x.cat)+' · '+brl(x.valor),x.id);local.save();render();toast('Lançamento restaurado')}
+async function restaurarLanc(id){const y=S.x.find(x=>x.id===id);if(!y)return;const{cancelado,...x}=y;
+  log('canc','Restaurou lançamento cancelado',(x.desc||x.cat)+' · '+brl(x.valor),x.id);
+  if(modo==='db'){try{await db.doc('lancamentos/'+x.id).set(x)}catch(err){toast('Não foi possível restaurar: '+errMsg(err));return}}
+  else{S.x=S.x.filter(z=>z.id!==id);S.l.push(x);render()}
+  toast('Lançamento restaurado')}
 
 /* histórico */
 const TIPOS={lanc:'Lançamento',canc:'Cancelamento',fixo:'Custo fixo',cfg:'Ajustes',user:'Usuários',acesso:'Acesso',backup:'Backup e relatórios'};
@@ -1348,25 +1380,33 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* ---------- inicialização ---------- */
 $('data').value=hoje();setTipo('e');render();
 let subs=[];
+function pararSubs(){subs.forEach(u=>{try{u()}catch(e){}});subs=[];if(subAc){try{subAc()}catch(e){}subAc=null}}
 function conectar(){
-  const t=setTimeout(()=>{if(!carregado)$('lista').innerHTML='<p class="mute">O banco de dados está demorando para responder. Verifique a conexão; os dados aparecem assim que carregarem.</p>'},10000);
-  subs.forEach(u=>{try{u()}catch(e){}});subs=[];
-  const col=(k,fn)=>subs.push(db.collection(COL[k]).onSnapshot(s=>{if(modo!=='db')return;S[k]=s.docs.map(d=>{const o={...d.data()};o.id=o.id||d.id;return o}).filter(fn);if(k==='l'){clearTimeout(t);carregado=true}render()},e=>{if(k==='l'){clearTimeout(t);$('lista').innerHTML='<p class="mute">Não foi possível ler os lançamentos ('+esc(errMsg(e))+').</p>'}}));
-  col('l',x=>x.data&&x.valor>0);col('f',x=>x.nome&&x.valor>0);col('a',x=>x.r);
-  subs.push(db.doc('config/geral').onSnapshot(s=>{if(modo!=='db')return;if(s.exists){C={...PADRAO,...s.data()};cfgSalva=true}render();fillCfg()},()=>{}));
+  const t=setTimeout(()=>{if(!carregado)$('lista').innerHTML='<p class="mute">A conexão está demorando. Verifique a internet; os dados aparecem assim que carregarem.</p>'},10000);
+  pararSubs();
+  const err=nome=>e=>{console.warn(nome,e);if(nome==='lancamentos'){clearTimeout(t);$('lista').innerHTML='<p class="mute">Não foi possível ler os lançamentos ('+esc(errMsg(e))+').</p>'}};
+  const docs=s=>s.docs.map(d=>{const o={...d.data()};o.id=o.id||d.id;return o});
+  subs.push(db.collection('lancamentos').onSnapshot(s=>{if(modo!=='db')return;const all=docs(s).filter(x=>x.data&&x.valor>0);S.l=all.filter(x=>!x.cancelado);S.x=all.filter(x=>x.cancelado);clearTimeout(t);carregado=true;render()},err('lancamentos')));
+  subs.push(db.collection('fixos').onSnapshot(s=>{if(modo!=='db')return;S.f=docs(s).filter(x=>x.nome&&x.valor>0);render()},err('fixos')));
+  subs.push(db.collection('analises').onSnapshot(s=>{if(modo!=='db')return;S.a=docs(s).filter(x=>x.r);renderAnalise()},err('analises')));
+  subs.push(db.collection('historico').orderBy('ts','desc').limit(3000).onSnapshot(s=>{if(modo!=='db')return;S.g=docs(s);if(location.hash==='#historico')renderHist()},err('historico')));
+  subs.push(db.collection('acessos').onSnapshot(s=>{if(modo!=='db')return;S.u=docs(s).map(u=>({...u,email:u.email||u.id}));renderUsuarios()},err('acessos')));
+  subs.push(db.doc('config/geral').onSnapshot(s=>{if(modo!=='db')return;if(s.exists){C={...PADRAO,...s.data()};cfgSalva=true}render();fillCfg()},err('config')));
 }
 function usarLocal(){modo='local';local.load();carregado=true;render();fillCfg()}
 downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}}};
 (async()=>{
-  usarLocal();
-  try{await idb.open();const all=await idb.all();const usados=new Set([...S.l,...S.x].flatMap(x=>(x.anexos||[]).map(a=>a.id)));
-    for(const[k,b]of Object.entries(all)){if(usados.has(k)){BL[k]=b;URLS[k]=URL.createObjectURL(b)}else idb.del(k).catch(()=>{})}}
-  catch(e){toast('Este navegador não permite guardar anexos (modo privado?).')}
-  atualizarIA();render();portao();
-  let ult='';try{ult=localStorage.getItem('tesouraria-ultimo-backup')||''}catch(e){}
-  if(S.l.length>5&&(!ult||(Date.now()-new Date(ult))/864e5>30))aviso('Faz tempo que não há backup. Os dados ficam só neste aparelho.','Ir para backup',()=>{location.hash='#ajustes';aviso('')});
+  atualizarIA();
+  if(!FB.apiKey){$('lgEspera').innerHTML='<p class="s" style="text-align:center">O aplicativo ainda não foi ligado ao banco de dados da igreja.</p>';return}
+  try{
+    await loadScript(GS+'firebase-app-compat.js');await loadScript(GS+'firebase-auth-compat.js');await loadScript(GS+'firebase-firestore-compat.js');
+    firebase.initializeApp(FB);db=firebase.firestore();
+    try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
+    auth=firebase.auth();auth.onAuthStateChanged(u=>aoEntrar(u));
+  }catch(e){$('lgEspera').innerHTML='<p class="s" style="text-align:center">Não foi possível conectar: '+esc(errMsg(e))+'. Verifique a internet e abra o app de novo.</p>'}
 })();
 }
+</script>}
 </script>
 </body>
 </html>
